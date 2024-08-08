@@ -1,6 +1,23 @@
-Connect using ssh as follows
+#### Connect to the server using ssh
+```
+<user>@38.43.142.252
+```
 
-`<user>@38.43.142.252`
+#### Prepare long reads
+```
+libs_path="path/to/libraries/directories"
+fastq_output="path/to/fastq/output"
+threads=5
+
+guppy_basecaller --recursive -i $libs_path -s $fastq_output --config dna_r9.4.1_450bps_sup.cfg --trim_strategy dna --device 'auto' &> guppy_stdout.out
+porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
+NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
+
+centrifuge-download -o taxonomy taxonomy
+centrifuge-download -o library -m -d "nt-nonredundant" refseq > seqid2taxid.map
+cat library/*/*.fna > input-sequences.fna
+
+```
 
 The assembly follows a hybrid strategy, first creating a draft assembly using long-read data, then polishing with both long-read and short-read data, and removal of haplotigs using long-read data again.
 Reads need to be processed before being assembled. For the long-read data, the default basecalling depends on the sequencing kit. There are three basecalling algorithms, fast, hac (high accuracy) and sup (super accurate). For the LSK-SQK110 used for our data, the default is HAC, we need to basecall the data again with Guppy (now Dorado maybe).
