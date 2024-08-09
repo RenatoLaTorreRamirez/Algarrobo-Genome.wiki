@@ -18,6 +18,36 @@ centrifuge-download -o library -m -d "nt-nonredundant" refseq > seqid2taxid.map
 cat library/*/*.fna > input-sequences.fna
 
 ```
+#### Prepare short reads
+```
+threads=5
+reads1="path/to/reads_1_file"
+reads2="path/to/reads_2_file"
+AdapterRemoval --file1 $reads1 --file2 $reads2 --adapter1 AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --adapter2 AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --minquality 30 --minlength 100 --trimns --trimqualities --threads $threads 2> adap_rem.log
+mkdir -p kraken_filter
+kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --minimum-base-quality 20 --report kraken_filter/short_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/short_reads_kraken_unc.fastq --output kraken_filter/short_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/short_reads_kraken.log
+```
+
+#### Genome assembly
+```
+threads=5
+reads1_cleaned="path/to/reads_1_cleaned_file"
+reads2_cleaned="path/to/reads_2_cleaned_file"
+long_reads_cleaned="parh/to/long_reads_cleaned_file"
+
+flye --nano-hq $long_reads --out-dir Assembly --threads $threads -i 0
+
+medaka_consensus -d Assembly/assembly.fasta -l $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r1 -t $threads
+medaka_consensus -d Med_output_r1/assembly_Med1.fasta -l $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r2 -t $threads
+
+bwa index Med_output_r2/assembly_Med2.fasta
+bwa mem -t $threads Med_output_r2/assembly_Med2.fasta $reads1_cleaned $reads2_cleaned | samtools sort -@ $threads -o bwa_mapping_sort.bam
+samtools index bwa_mapping_sort.bam
+
+
+
+```
+
 
 The assembly follows a hybrid strategy, first creating a draft assembly using long-read data, then polishing with both long-read and short-read data, and removal of haplotigs using long-read data again.
 Reads need to be processed before being assembled. For the long-read data, the default basecalling depends on the sequencing kit. There are three basecalling algorithms, fast, hac (high accuracy) and sup (super accurate). For the LSK-SQK110 used for our data, the default is HAC, we need to basecall the data again with Guppy (now Dorado maybe).
