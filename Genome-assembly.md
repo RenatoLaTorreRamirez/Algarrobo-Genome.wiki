@@ -14,7 +14,7 @@ porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t 
 NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
 
 centrifuge-download -o taxonomy taxonomy
-centrifuge-download -o library -m -d "nt-nonredundant" refseq > seqid2taxid.map
+centrifuge-download -o library -m -d "archaea,bacteria,viral,fungi,protozoa" refseq > seqid2taxid.map
 cat library/*/*.fna > input-sequences.fna
 
 ```
