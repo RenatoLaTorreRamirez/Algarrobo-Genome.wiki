@@ -4,6 +4,7 @@
 ```
 
 #### Prepare long reads
+
 ```
 libs_path="path/to/libraries/directories"
 fastq_output="path/to/fastq/output"
@@ -19,14 +20,21 @@ cat library/*/*.fna > input-sequences.fna
 
 ```
 #### Prepare short reads
+
 ```
 threads=5
 reads1="path/to/reads_1_file"
 reads2="path/to/reads_2_file"
 AdapterRemoval --file1 $reads1 --file2 $reads2 --adapter1 AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --adapter2 AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --minquality 30 --minlength 100 --trimns --trimqualities --threads $threads 2> adap_rem.log
+```
+file                         format  type     num_seqs         sum_len  min_len  avg_len  max_len
+Short_reads.pair1.truncated  FASTQ   DNA   225,613,595  33,996,754,294      100    150.7      151
+```
 mkdir -p kraken_filter
 kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --minimum-base-quality 20 --report kraken_filter/short_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/short_reads_kraken_unc.fastq --output kraken_filter/short_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/short_reads_kraken.log
 ```
+4655208 sequences classified (2.06%)
+220958387 sequences unclassified (97.94%)
 
 #### Genome profiling
 ```
