@@ -11,16 +11,24 @@ fastq_output="path/to/fastq/output"
 threads=5
 
 guppy_basecaller --recursive -i $libs_path -s $fastq_output --config dna_r9.4.1_450bps_sup.cfg --trim_strategy dna --device 'auto' &> guppy_stdout.out
-porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
-NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
+```
 
+```
+porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
+```
+
+```
+NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
+```
+
+```
 centrifuge-download -o taxonomy taxonomy
 centrifuge-download -o library -m -d "archaea,bacteria,viral,fungi,protozoa" refseq > seqid2taxid.map
 cat library/*/*.fna > input-sequences.fna
-
 ```
 #### Prepare short reads
-
+file                                    format  type     num_seqs         sum_len  min_len  avg_len  max_len
+../Raw_Reads/86-SA1_back_up_1.fastq.gz  FASTQ   DNA   226,347,312  34,178,444,112      151      151      151
 ```
 threads=5
 reads1="path/to/reads_1_file"
