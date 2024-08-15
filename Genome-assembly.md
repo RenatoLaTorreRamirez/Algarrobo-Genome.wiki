@@ -16,7 +16,8 @@ All_Nanopore_lib12.fastq  FASTQ   DNA   6,658,898  43,744,429,219       52  6,56
 ```
 porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
 ```
-
+file                               format  type   num_seqs         sum_len  min_len  avg_len  max_len  
+All_Nanopore_lib12_porechop.fastq  FASTQ   DNA   6,662,280  43,482,723,010       14  6,526.7  272,293
 ```
 NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
 ```
