@@ -21,7 +21,8 @@ All_Nanopore_lib12_porechop.fastq  FASTQ   DNA   6,662,280  43,482,723,010      
 ```
 NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
 ```
-
+file                                                format  type   num_seqs         sum_len  min_len   avg_len  max_len  
+All_Nanopore_lib12_porechop_nanofilt_q9_l10k.fastq  FASTQ   DNA   1,438,621  27,937,795,880   10,000  19,419.8  272,293
 ```
 centrifuge-download -o taxonomy taxonomy
 centrifuge-download -o library -m -d "archaea,bacteria,viral,fungi,protozoa" refseq > seqid2taxid.map
