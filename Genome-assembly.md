@@ -78,8 +78,8 @@ long_reads_cleaned="parh/to/long_reads_cleaned_file"
 
 flye --nano-hq $long_reads --out-dir Assembly --threads $threads -i 0
 
-medaka_consensus -d Assembly/assembly.fasta -l $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r1 -t $threads
-medaka_consensus -d Med_output_r1/assembly_Med1.fasta -l $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r2 -t $threads
+medaka_consensus -d Assembly/assembly.fasta -i $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r1 -t $threads #Version 1.11.3
+medaka_consensus -d Med_output_r1/assembly_Med1.fasta -i $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r2 -t $threads
 
 bwa index Med_output_r2/assembly_Med2.fasta
 bwa mem -t $threads Med_output_r2/assembly_Med2.fasta $reads1_cleaned $reads2_cleaned | samtools sort -@ $threads -o bwa_mapping_sort.bam
