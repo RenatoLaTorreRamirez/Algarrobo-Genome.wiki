@@ -111,6 +111,9 @@ bwa mem -t $threads Med_output_r2/assembly_Med2.fasta $reads1_cleaned $reads2_cl
 mkdir tmp
 java -Xmx200g -Djava.io.tmpdir=`pwd`/tmp -jar /path/to/picard.jar MarkDuplicates INPUT=bwa_mapping_sort.bam OUTPUT=bwa_mapping_sort_marked.bam METRICS_FILE=bwa_mapping_sort_marked.txt VALIDATION_STRINGENCY=LENIENT
 samtools index bwa_mapping_sort_marked.bam
+```
+
+```
 pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
 ```
 Number of changes: 2147010  
@@ -120,6 +123,24 @@ assembly_Med2_Pil1.fasta | FASTA  | DNA     | 2,477 | 461,407,414     | 509 | 18
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 # Repeat mapping and mark dups for a second round
+```
+442848427 + 0 in total (QC-passed reads + QC-failed reads)  
+441916774 + 0 primary  
+0 + 0 secondary  
+931653 + 0 supplementary  
+49657902 + 0 duplicates  
+49657902 + 0 primary duplicates  
+436464395 + 0 mapped (98.56% : N/A)  
+435532742 + 0 primary mapped (98.56% : N/A)  
+441916774 + 0 paired in sequencing  
+220958387 + 0 read1  
+220958387 + 0 read2  
+429959648 + 0 properly paired (97.29% : N/A)  
+434095856 + 0 with itself and mate mapped  
+1436886 + 0 singletons (0.33% : N/A)  
+3648974 + 0 with mate mapped to a different chr  
+2121691 + 0 with mate mapped to a different chr (mapQ>=5)
+```
 pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
 ```
 Number of changes: 72839  
