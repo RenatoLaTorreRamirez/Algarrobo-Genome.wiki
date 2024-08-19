@@ -11,33 +11,34 @@ threads=5
 
 guppy_basecaller --recursive -i $libs_path -s $fastq_output --config dna_r9.4.1_450bps_sup.cfg --trim_strategy dna --device 'auto' &> guppy_stdout.out
 ```
-file                     | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  
+**file                     | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  **
 All_Nanopore_lib12.fastq | FASTQ  | DNA  | 6,658,898 | 43,744,429,219      | 52 | 6,569.3 | 272,293
 ```
 porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
 ```
-file                              | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  
+**file                              | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  **
 All_Nanopore_lib12_porechop.fastq | FASTQ  | DNA  | 6,662,280 | 43,482,723,010      | 14 | 6,526.7 | 272,293
 ```
 NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
 ```
-file                                               | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len  
+**file                                               | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len  **
 All_Nanopore_lib12_porechop_nanofilt_q9_l10k.fastq | FASTQ  | DNA  | 1,438,621 | 27,937,795,880  | 10,000 | 19,419.8 | 272,293
 ```
 mkdir -p kraken_filter
 kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --report kraken_filter/long_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/long_reads_kraken_unc.fastq --output kraken_filter/long_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/long_reads_kraken.log
 ```
+**Kraken results:  **
 38929 sequences classified (2.71%)  
 1399692 sequences unclassified (97.29%)  
-file                                       | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  
+**file                                       | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  **
 kraken_filter/long_reads_kraken_unc2.fastq | FASTQ  | DNA  | 1,399,692 | 27,264,664,973  | 10,000  | 19,479 | 220,226
 ```
 seqkit rmdup --by-name kraken_filter/long_reads_kraken_unc2.fastq -d kraken_filter/long_reads_kraken_unc2_dups.fastq -o kraken_filter/long_reads_kraken_unc2_nodups.fastq
 ```
-file                                              | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len  
+**file                                              | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len  **
 kraken_filter/long_reads_kraken_unc2_nodups.fastq | FASTQ  | DNA  | 1,002,522 | 19,200,665,956  | 10,000 | 19,152.4 | 220,226
 #### Prepare short reads
-file                                   | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len  
+**file                                   | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len  **
 ../Raw_Reads/86-SA1_back_up_1.fastq.gz | FASTQ  | DNA  | 226,347,312 | 34,178,444,112     | 151     | 151     | 151
 ```
 threads=5
@@ -45,15 +46,16 @@ reads1="path/to/reads_1_file"
 reads2="path/to/reads_2_file"
 AdapterRemoval --file1 $reads1 --file2 $reads2 --adapter1 AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --adapter2 AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --minquality 30 --minlength 100 --trimns --trimqualities --threads $threads 2> adap_rem.log
 ```
-file                        | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len  
+**file                        | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len  **
 Short_reads.pair1.truncated | FASTQ  | DNA  | 225,613,595 | 33,996,754,294     | 100   | 150.7     | 151
 ```
 mkdir -p kraken_filter
 kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --minimum-base-quality 20 --report kraken_filter/short_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/short_reads_kraken_unc#.fastq --output kraken_filter/short_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/short_reads_kraken.log
 ```
+**Kraken results:  **
 4655208 sequences classified (2.06%)  
 220958387 sequences unclassified (97.94%)  
-file                                          | format | type       | num_seqs        | sum_len | min_len | avg_len | max_len  
+**file                                          | format | type       | num_seqs        | sum_len | min_len | avg_len | max_len  **
 kraken_filter/short_reads_kraken_unc__1.fastq | FASTQ  | DNA     | 220,958,387 | 33,296,776,722     | 100   | 150.7     | 151  
 kraken_filter/short_reads_kraken_unc__2.fastq | FASTQ  | Protein | 220,958,387 | 33,260,865,943     | 100   | 150.5     | 151
 #### Genome profiling
