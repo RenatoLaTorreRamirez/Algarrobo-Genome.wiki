@@ -92,14 +92,14 @@ java -Xmx200g -Djava.io.tmpdir=`pwd`/tmp -jar /path/to/picard.jar MarkDuplicates
 samtools index bwa_mapping_sort_marked.bam
 pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
 ```
-Number of changes: 2147010
+Number of changes: 2147010  
 BUSCO Results with eudicots_odb10  
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 # Repeat mapping and mark dups for a second round
 pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
 ```
-Number of changes: 72839
+Number of changes: 72839  
 BUSCO Results with eudicots_odb10  
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 #### Haplotig removal
