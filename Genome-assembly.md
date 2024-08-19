@@ -76,12 +76,28 @@ long_reads_cleaned="parh/to/long_reads_cleaned_file"
 
 flye --nano-hq $long_reads --out-dir Assembly --threads $threads -i 0
 ```
+Total length:   458993641  
+Fragments:      2477  
+Fragments N50:  1918040  
+Largest frg:    12625717  
+Scaffolds:      0  
+Mean coverage:  34  
+file           | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)  
+assembly.fasta | FASTA  | DNA     | 2,477 | 458,993,641     | 509 | 185,302.2 | 12,625,717 | 7,100 | 15,527 | 52,293       | 0 | 1,918,040      | 58      | 0      | 0       | 0  | 34.5  
 BUSCO Results with eudicots_odb10  
 C:96.5%[S:90.5%,D:6.0%],F:1.5%,M:2.0%,n:2326
 ```
 medaka_consensus -d Assembly/assembly.fasta -i $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r1 -t $threads #Version 1.11.3
+```
+file            | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)  
+consensus.fasta | FASTA  | DNA     | 2,477 | 461,241,395     | 509 | 186,209.7 | 12,692,334 | 7,135 | 15,614 | 52,790       | 0 | 1,926,037      | 58      | 0      | 0       | 0 | 34.48  
+BUSCO Results with eudicots_odb10  
+
+```
 medaka_consensus -d Med_output_r1/assembly_Med1.fasta -i $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r2 -t $threads
 ```
+file            | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)  
+consensus.fasta | FASTA  | DNA     | 2,477 | 461,353,173     | 509 | 186,254.8 | 12,695,937 | 7,134 | 15,735 | 52,793       | 0 | 1,927,430      | 58      | 0      | 0       | 0 | 34.48  
 BUSCO Results with eudicots_odb10  
 C:98.3%[S:91.8%,D:6.5%],F:0.6%,M:1.1%,n:2326
 ```
@@ -93,6 +109,8 @@ samtools index bwa_mapping_sort_marked.bam
 pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
 ```
 Number of changes: 2147010  
+file                     | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)  
+assembly_Med2_Pil1.fasta | FASTA  | DNA     | 2,477 | 461,407,414     | 509 | 186,276.7 | 12,690,770 | 7,145 | 15,736 | 52,833       | 0 | 1,927,202      | 58      | 0      | 0       | 0 | 34.35  
 BUSCO Results with eudicots_odb10  
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
@@ -100,8 +118,11 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
 ```
 Number of changes: 72839  
+file                     | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)  
+assembly_Med2_Pil2.fasta | FASTA  | DNA     | 2,477 | 461,415,885     | 509 | 186,280.1 | 12,691,161 | 7,145 | 15,738 | 52,837       | 0 | 1,927,241      | 58      | 0      | 0       | 0 | 34.35  
 BUSCO Results with eudicots_odb10  
-C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
+C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326  
+
 #### Haplotig removal
 ```
 assembly="path/to/assembly"
