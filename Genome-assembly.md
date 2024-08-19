@@ -86,8 +86,9 @@ bwa mem -t $threads Med_output_r2/assembly_Med2.fasta $reads1_cleaned $reads2_cl
 mkdir tmp
 java -Xmx200g -Djava.io.tmpdir=`pwd`/tmp -jar /path/to/picard.jar MarkDuplicates INPUT=bwa_mapping_sort.bam OUTPUT=bwa_mapping_sort_marked.bam METRICS_FILE=bwa_mapping_sort_marked.txt VALIDATION_STRINGENCY=LENIENT
 samtools index bwa_mapping_sort.bam
-pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1.fasta --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
-pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2.fasta --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
+pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
+# Repeat mapping and mark dups for a second round
+pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
 ```
 #### Haplotig removal
 ```
