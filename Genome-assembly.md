@@ -112,7 +112,22 @@ mkdir tmp
 java -Xmx200g -Djava.io.tmpdir=`pwd`/tmp -jar /path/to/picard.jar MarkDuplicates INPUT=bwa_mapping_sort.bam OUTPUT=bwa_mapping_sort_marked.bam METRICS_FILE=bwa_mapping_sort_marked.txt VALIDATION_STRINGENCY=LENIENT
 samtools index bwa_mapping_sort_marked.bam
 ```
-
+442998546 + 0 in total (QC-passed reads + QC-failed reads)  
+441916774 + 0 primary  
+0 + 0 secondary  
+1081772 + 0 supplementary  
+50685379 + 0 duplicates  
+50685379 + 0 primary duplicates  
+436435711 + 0 mapped (98.52% : N/A)  
+435353939 + 0 primary mapped (98.51% : N/A)  
+441916774 + 0 paired in sequencing  
+220958387 + 0 read1  
+220958387 + 0 read2  
+427433198 + 0 properly paired (96.72% : N/A)  
+433853734 + 0 with itself and mate mapped  
+1500205 + 0 singletons (0.34% : N/A)  
+5662976 + 0 with mate mapped to a different chr  
+3399057 + 0 with mate mapped to a different chr (mapQ>=5)
 ```
 pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
 ```
