@@ -1,9 +1,9 @@
-#### Connect to the server using ssh
+### Connect to the server using ssh
 ```
 <user>@38.43.142.252
 ```
 
-#### Prepare long reads
+### Prepare long reads
 ```
 libs_path="path/to/libraries/directories"
 fastq_output="path/to/fastq/output"
@@ -37,7 +37,8 @@ seqkit rmdup --by-name kraken_filter/long_reads_kraken_unc2.fastq -d kraken_filt
 ```
 **file                                              | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len**  
 kraken_filter/long_reads_kraken_unc2_nodups.fastq | FASTQ  | DNA  | 1,002,522 | 19,200,665,956  | 10,000 | 19,152.4 | 220,226
-#### Prepare short reads
+
+### Prepare short reads
 **file                                   | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len**  
 ../Raw_Reads/86-SA1_back_up_1.fastq.gz | FASTQ  | DNA  | 226,347,312 | 34,178,444,112     | 151     | 151     | 151
 ```
@@ -58,7 +59,8 @@ kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --m
 **file                                          | format | type       | num_seqs        | sum_len | min_len | avg_len | max_len**  
 kraken_filter/short_reads_kraken_unc__1.fastq | FASTQ  | DNA     | 220,958,387 | 33,296,776,722     | 100   | 150.7     | 151  
 kraken_filter/short_reads_kraken_unc__2.fastq | FASTQ  | Protein | 220,958,387 | 33,260,865,943     | 100   | 150.5     | 151
-#### Genome profiling
+
+### Genome profiling
 ```
 threads=5
 short_reads="path/to/cleaned/short_reads_1" # Use "?" to select both directions
@@ -69,7 +71,7 @@ kat plot spectra-mx -i -o kat_plot_spectramx kat_comp-main.mx
 # Upload histogram to GenomeScope
 ```
 
-#### Genome assembly and polishing
+### Genome assembly and polishing
 ```
 threads=5
 reads1_cleaned="path/to/reads_1_cleaned_file"
@@ -125,7 +127,7 @@ assembly_Med2_Pil2.fasta | FASTA  | DNA     | 2,477 | 461,415,885     | 509 | 18
 **BUSCO Results with eudicots_odb10**  
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326  
 
-#### Haplotig removal
+### Haplotig removal
 ```
 assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
@@ -143,4 +145,4 @@ smudgeplot.py hetkmers -o kmcdb_L"$L"_U"$U" < kmcdb_L"$L"_U"$U".dump
 smudgeplot.py plot kmcdb_L"$L"_U"$U"_coverages.tsv
 
 ```
-#### Hi-C Scaffolding
+### Hi-C Scaffolding
