@@ -49,6 +49,7 @@ AdapterRemoval --file1 $reads1 --file2 $reads2 --adapter1 AGATCGGAAGAGCACACGTCTG
 ```
 **file                        | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len**  
 Short_reads.pair1.truncated | FASTQ  | DNA  | 225,613,595 | 33,996,754,294     | 100   | 150.7     | 151
+Short_reads.pair2.truncated | FASTQ  | DNA  | 225,613,595 | 33,959,834,341     | 100   | 150.5     | 151
 ```
 mkdir -p kraken_filter
 kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --minimum-base-quality 20 --report kraken_filter/short_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/short_reads_kraken_unc#.fastq --output kraken_filter/short_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/short_reads_kraken.log
@@ -96,7 +97,7 @@ medaka_consensus -d Assembly/assembly.fasta -i $long_reads_cleaned -m r941_min_s
 **file            | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 consensus.fasta | FASTA  | DNA     | 2,477 | 461,241,395     | 509 | 186,209.7 | 12,692,334 | 7,135 | 15,614 | 52,790       | 0 | 1,926,037      | 58      | 0      | 0       | 0 | 34.48  
 **BUSCO Results with eudicots_odb10**  
-
+C:98.4%[S:91.9%,D:6.5%],F:0.6%,M:1.0%,n:2326
 ```
 medaka_consensus -d Med_output_r1/assembly_Med1.fasta -i $long_reads_cleaned -m r941_min_sup_g507 -o Med_output_r2 -t $threads
 ```
