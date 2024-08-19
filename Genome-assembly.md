@@ -11,13 +11,13 @@ threads=5
 
 guppy_basecaller --recursive -i $libs_path -s $fastq_output --config dna_r9.4.1_450bps_sup.cfg --trim_strategy dna --device 'auto' &> guppy_stdout.out
 ```
-file                      format  type   num_seqs         sum_len  min_len  avg_len  max_len  
-All_Nanopore_lib12.fastq  FASTQ   DNA   6,658,898  43,744,429,219       52  6,569.3  272,293
+file                     | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  
+All_Nanopore_lib12.fastq | FASTQ  | DNA  | 6,658,898 | 43,744,429,219      | 52 | 6,569.3 | 272,293
 ```
 porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
 ```
-file                               format  type   num_seqs         sum_len  min_len  avg_len  max_len  
-All_Nanopore_lib12_porechop.fastq  FASTQ   DNA   6,662,280  43,482,723,010       14  6,526.7  272,293
+file                              | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len  
+All_Nanopore_lib12_porechop.fastq | FASTQ  | DNA  | 6,662,280 | 43,482,723,010      | 14 | 6,526.7 | 272,293
 ```
 NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
 ```
@@ -34,13 +34,12 @@ kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --r
 1399692 sequences unclassified (97.29%)  
 file                                        format  type   num_seqs         sum_len  min_len  avg_len  max_len  
 kraken_filter/long_reads_kraken_unc2.fastq  FASTQ   DNA   1,399,692  27,264,664,973   10,000   19,479  220,226
-#### Prepare short reads
-file                                    format  type     num_seqs         sum_len  min_len  avg_len  max_len  
-../Raw_Reads/86-SA1_back_up_1.fastq.gz  FASTQ   DNA   226,347,312  34,178,444,112      151      151      151
 ```
 seqkit rmdup --by-name kraken_filter/long_reads_kraken_unc2.fastq -d kraken_filter/long_reads_kraken_unc2_dups.fastq -o kraken_filter/long_reads_kraken_unc2_nodups.fastq
 ```
-
+#### Prepare short reads
+file                                    format  type     num_seqs         sum_len  min_len  avg_len  max_len  
+../Raw_Reads/86-SA1_back_up_1.fastq.gz  FASTQ   DNA   226,347,312  34,178,444,112      151      151      151
 ```
 threads=5
 reads1="path/to/reads_1_file"
