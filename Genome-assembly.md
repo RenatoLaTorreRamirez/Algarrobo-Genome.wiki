@@ -205,7 +205,11 @@ python3 /path/to/purge_dups/scripts/hist_plot.py -c cutoffs PB.stat PB.cov.png #
 /path/to/purge_dups/bin/calcuts -l 5 -m 85 -u 200 PB.stat > cutoffs_manual
 /path/to/purge_dups/bin/purge_dups -2 -T cutoffs_manual -c PB.base.cov ${assembly}.split.self.paf.gz > dups.man.bed 2> purge_dups.man.log
 /path/to/purge_dups/bin/get_seqs -p manual -e dups.man.bed $assembly
-/path/to/purge_dups/bin/get_seqs -p manual_keep -e dups.man.bed $assembly
+
+minimap2 -t 30 -I 10G -x map-ont manual.purged.fa $long_reads | gzip -c - > purged_${output_prefix}.paf.gz
+/path/to/purge_dups/bin/pbcstat -O purged ${output_prefix}.paf.gz
+/path/to/purge_dups/bin/calcuts purged/PB.stat > purged/cutoffs 2>purged/calcults.log
+python3 /path/to/purge_dups/scripts/hist_plot.py -c purged/cutoffs purged/PB.stat purged/PB.cov.png
 
 
 
