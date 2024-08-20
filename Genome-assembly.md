@@ -188,13 +188,15 @@ pilon --genome Pilon_round2/assembly_Med2_Pil2.fasta --frags bwa_mapping_sort2.b
 Number of changes: 14893  
 **file                                  | format | type | num_seqs     | sum_len | min_len | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 Pilon_round3/assembly_Med2_Pil3.fasta | FASTA  | DNA     | 2,477 | 461,410,503     | 509 | 186,278 | 12,690,874 | 7,145 | 15,738 | 52,839       | 0 | 1,927,215      | 58      | 0      | 0       | 0 | 34.35
+**BUSCO Results with eudicots_odb10**  
+C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326  
 
 ### Haplotig removal
 ```
 assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
 /path/to/scripts/pd_config.py $assembly $long_reads
-/path/to/scripts/run_purge_dups.py -p bash config.json purge_dups/src Npallida
+/path/to/scripts/run_purge_dups.py -p bash config.json /path/to/purge_dups/src Npallida
 hist_plot.py -c cutoffs -t "Read depth histogram" PB.stat Npal_haplotigs_hist.png
 ```
 ```
