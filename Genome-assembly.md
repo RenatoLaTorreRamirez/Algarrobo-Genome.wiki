@@ -195,6 +195,8 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
+output_prefix="Npallida"
+minimap2 -t 30 -I 10G -x map-ont $assembly $long_reads | gzip -c - > ${output_prefix}.paf.gz
 /path/to/scripts/pd_config.py $assembly $long_reads
 /path/to/scripts/run_purge_dups.py -p bash config.json /path/to/purge_dups/src Npallida
 hist_plot.py -c cutoffs -t "Read depth histogram" PB.stat Npal_haplotigs_hist.png
