@@ -198,7 +198,7 @@ Pilon_round3/assembly_Med2_Pil3.fasta | FASTA  | DNA     | 2,477 | 461,410,503  
 **BUSCO Results with eudicots_odb10**  
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326  
 
-### Haplotig removal
+## Haplotig removal
 ```
 assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
@@ -209,7 +209,7 @@ ${pd_path}/bin/pbcstat ${output_prefix}.paf.gz
 ${pd_path}/bin/calcuts PB.stat > cutoffs 2>calcults.log
 ${pd_path}/bin/split_fa $assembly > ${assembly}.split
 minimap2 -t 30 -xasm5 -DP ${assembly}.split ${assembly}.split | gzip -c - > ${assembly}.split.self.paf.gz
-python3 /path/to/purge_dups/scripts/hist_plot.py -c cutoffs PB.stat PB.cov.png #Check that cutoffs look right
+python3 /path/to/purge_dups/scripts/hist_plot.py -c cutoffs PB.stat PB.cov.png #Check that automatic cutoffs look right, otherwise input manually
 ${pd_path}/bin/calcuts -l 5 -m 85 -u 200 PB.stat > cutoffs_manual
 ${pd_path}/bin/purge_dups -2 -T cutoffs_manual -c PB.base.cov ${assembly}.split.self.paf.gz > dups.man.bed 2> purge_dups.man.log
 ${pd_path}/bin/get_seqs -p manual -e dups.man.bed $assembly
@@ -231,7 +231,7 @@ short_reads='/path/to/cleaned_short_reads_?.fq'
 assembly="/path/to/assembly"
 kat comp -t 30 -o pe_vs_assembly $short_reads $assembly
 ```
-The assembly was screened for adapters and contaminants from foreign organisms using NCBI's FCS tool (Version 0.5.0) in Galaxy  
+The assembly was screened for adapters and contaminants from foreign organisms using NCBI's FCS tool (Version 0.5.0) in Galaxy. Six contigs identified as fungi were removed.  
 **file                   | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len       | Q1      | Q2      | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 Npallida_FCScleaned.fa | FASTA  | DNA       | 555 | 397,173,975     | 579 | 715,628.8 | 12,690,874 | 54,726.5 | 169,188 | 735,514       | 0 | 2,340,970      | 43      | 0      | 0       | 0 | 34.25  
 **BUSCO Results with eudicots_odb10**  
