@@ -40,7 +40,8 @@ kraken_filter/long_reads_kraken_unc2_nodups.fastq | FASTQ  | DNA  | 1,002,522 | 
 
 ## Prepare short reads
 **file                                   | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len**  
-../Raw_Reads/86-SA1_back_up_1.fastq.gz | FASTQ  | DNA  | 226,347,312 | 34,178,444,112     | 151     | 151     | 151
+../Raw_Reads/86-SA1_back_up_1.fastq.gz | FASTQ  | DNA  | 226,347,312 | 34,178,444,112     | 151     | 151     | 151  
+../Raw_Reads/86-SA1_back_up_2.fastq.gz | FASTQ  | DNA  | 226,347,312 | 34,178,444,112     | 151     | 151     | 151
 ```
 threads=5
 reads1="path/to/reads_1_file"
@@ -48,7 +49,7 @@ reads2="path/to/reads_2_file"
 AdapterRemoval --file1 $reads1 --file2 $reads2 --adapter1 AGATCGGAAGAGCACACGTCTGAACTCCAGTCAC --adapter2 AGATCGGAAGAGCGTCGTGTAGGGAAAGAGTGT --minquality 30 --minlength 100 --trimns --trimqualities --threads $threads 2> adap_rem.log
 ```
 **file                        | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len**  
-Short_reads.pair1.truncated | FASTQ  | DNA  | 225,613,595 | 33,996,754,294     | 100   | 150.7     | 151
+Short_reads.pair1.truncated | FASTQ  | DNA  | 225,613,595 | 33,996,754,294     | 100   | 150.7     | 151  
 Short_reads.pair2.truncated | FASTQ  | DNA  | 225,613,595 | 33,959,834,341     | 100   | 150.5     | 151
 ```
 mkdir -p kraken_filter
