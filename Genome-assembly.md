@@ -163,6 +163,15 @@ Number of changes: 72839
 assembly_Med2_Pil2.fasta | FASTA  | DNA     | 2,477 | 461,415,885     | 509 | 186,280.1 | 12,691,161 | 7,145 | 15,738 | 52,837       | 0 | 1,927,241      | 58      | 0      | 0       | 0 | 34.35  
 **BUSCO Results with eudicots_odb10**  
 C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326  
+```
+# Repeat mapping and mark dups for a third round
+```
+```
+pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
+```
+Number of changes: 14893
+**file                                  | format | type | num_seqs     | sum_len | min_len | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
+Pilon_round3/assembly_Med2_Pil3.fasta | FASTA  | DNA     | 2,477 | 461,410,503     | 509 | 186,278 | 12,690,874 | 7,145 | 15,738 | 52,839       | 0 | 1,927,215      | 58      | 0      | 0       | 0 | 34.35
 
 ### Haplotig removal
 ```
