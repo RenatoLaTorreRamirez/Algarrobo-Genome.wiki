@@ -81,6 +81,7 @@ long_reads_cleaned="parh/to/long_reads_cleaned_file"
 
 flye --nano-hq $long_reads --out-dir Assembly --threads $threads -i 0
 ```
+**Flye summary:**  
 Total length:   458993641  
 Fragments:      2477  
 Fragments N50:  1918040  
@@ -112,6 +113,7 @@ mkdir tmp
 java -Xmx200g -Djava.io.tmpdir=`pwd`/tmp -jar /path/to/picard.jar MarkDuplicates INPUT=bwa_mapping_sort.bam OUTPUT=bwa_mapping_sort_marked.bam METRICS_FILE=bwa_mapping_sort_marked.txt VALIDATION_STRINGENCY=LENIENT
 samtools index bwa_mapping_sort_marked.bam
 ```
+**Mapping summary:**  
 442998546 + 0 in total (QC-passed reads + QC-failed reads)  
 441916774 + 0 primary  
 0 + 0 secondary  
@@ -131,6 +133,7 @@ samtools index bwa_mapping_sort_marked.bam
 ```
 pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
 ```
+**Pilon results:**  
 Number of changes: 2147010  
 **file                     | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 assembly_Med2_Pil1.fasta | FASTA  | DNA     | 2,477 | 461,407,414     | 509 | 186,276.7 | 12,690,770 | 7,145 | 15,736 | 52,833       | 0 | 1,927,202      | 58      | 0      | 0       | 0 | 34.35  
@@ -139,6 +142,7 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 # Repeat mapping and mark dups for a second round
 ```
+**Mapping summary:**  
 442848427 + 0 in total (QC-passed reads + QC-failed reads)  
 441916774 + 0 primary  
 0 + 0 secondary  
@@ -158,6 +162,7 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
 ```
+**Pilon results:**  
 Number of changes: 72839  
 **file                     | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 assembly_Med2_Pil2.fasta | FASTA  | DNA     | 2,477 | 461,415,885     | 509 | 186,280.1 | 12,691,161 | 7,145 | 15,738 | 52,837       | 0 | 1,927,241      | 58      | 0      | 0       | 0 | 34.35  
@@ -166,6 +171,7 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 # Repeat mapping and mark dups for a third round
 ```
+**Mapping summary:**  
 442822944 + 0 in total (QC-passed reads + QC-failed reads)  
 441916774 + 0 primary  
 0 + 0 secondary  
@@ -185,6 +191,7 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 pilon --genome Pilon_round2/assembly_Med2_Pil2.fasta --frags bwa_mapping_sort2.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil3 --outdir Pilon_round3 2>&1 | tee Pilon_round3.log
 ```
+**Pilon results:**  
 Number of changes: 14893  
 **file                                  | format | type | num_seqs     | sum_len | min_len | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 Pilon_round3/assembly_Med2_Pil3.fasta | FASTA  | DNA     | 2,477 | 461,410,503     | 509 | 186,278 | 12,690,874 | 7,145 | 15,738 | 52,839       | 0 | 1,927,215      | 58      | 0      | 0       | 0 | 34.35
@@ -207,6 +214,7 @@ ${pd_path}/bin/calcuts -l 5 -m 85 -u 200 PB.stat > cutoffs_manual
 ${pd_path}/bin/purge_dups -2 -T cutoffs_manual -c PB.base.cov ${assembly}.split.self.paf.gz > dups.man.bed 2> purge_dups.man.log
 ${pd_path}/bin/get_seqs -p manual -e dups.man.bed $assembly
 
+#Visualize haplotig removal results
 minimap2 -t 30 -I 10G -x map-ont manual.purged.fa $long_reads | gzip -c - > purged_${output_prefix}.paf.gz
 mkdir purged
 ${pd_path}/bin/pbcstat -O purged/ ${output_prefix}.paf.gz
