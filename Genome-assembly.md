@@ -196,36 +196,29 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
 output_prefix="Npallida"
+pd_path="/path/to/purge_dups"
 minimap2 -t 30 -I 10G -x map-ont $assembly $long_reads | gzip -c - > ${output_prefix}.paf.gz
-/path/to/purge_dups/bin/pbcstat ${output_prefix}.paf.gz
-/path/to/purge_dups/bin/calcuts PB.stat > cutoffs 2>calcults.log
-/path/to/purge_dups/bin/split_fa $assembly > ${assembly}.split
+${pd_path}/bin/pbcstat ${output_prefix}.paf.gz
+${pd_path}/bin/calcuts PB.stat > cutoffs 2>calcults.log
+${pd_path}/bin/split_fa $assembly > ${assembly}.split
 minimap2 -t 30 -xasm5 -DP ${assembly}.split ${assembly}.split | gzip -c - > ${assembly}.split.self.paf.gz
 python3 /path/to/purge_dups/scripts/hist_plot.py -c cutoffs PB.stat PB.cov.png #Check that cutoffs look right
-/path/to/purge_dups/bin/calcuts -l 5 -m 85 -u 200 PB.stat > cutoffs_manual
-/path/to/purge_dups/bin/purge_dups -2 -T cutoffs_manual -c PB.base.cov ${assembly}.split.self.paf.gz > dups.man.bed 2> purge_dups.man.log
-/path/to/purge_dups/bin/get_seqs -p manual -e dups.man.bed $assembly
+${pd_path}/bin/calcuts -l 5 -m 85 -u 200 PB.stat > cutoffs_manual
+${pd_path}/bin/purge_dups -2 -T cutoffs_manual -c PB.base.cov ${assembly}.split.self.paf.gz > dups.man.bed 2> purge_dups.man.log
+${pd_path}/bin/get_seqs -p manual -e dups.man.bed $assembly
 
 minimap2 -t 30 -I 10G -x map-ont manual.purged.fa $long_reads | gzip -c - > purged_${output_prefix}.paf.gz
-/path/to/purge_dups/bin/pbcstat -O purged ${output_prefix}.paf.gz
-/path/to/purge_dups/bin/calcuts purged/PB.stat > purged/cutoffs 2>purged/calcults.log
-python3 /path/to/purge_dups/scripts/hist_plot.py -c purged/cutoffs purged/PB.stat purged/PB.cov.png
-
-
-
-/path/to/scripts/pd_config.py $assembly $long_reads
-/path/to/scripts/run_purge_dups.py -p bash config.json /path/to/purge_dups/src Npallida
-hist_plot.py -c cutoffs -t "Read depth histogram" PB.stat Npal_haplotigs_hist.png
+mkdir purged
+${pd_path}/bin/pbcstat -O purged/ ${output_prefix}.paf.gz
+${pd_path}/bin/calcuts purged/PB.stat > purged/cutoffs 2>purged/calcults.log
+python3 /path/to/purge_dups/scripts/hist_plot.py -c purged/cutoffs purged/PB.stat purged/PB.cov.png #Verify that a single peak is present
 ```
+**file              format  type  num_seqs      sum_len  min_len    avg_len     max_len      Q1       Q2       Q3  sum_gap        N50  N50_num  Q20(%)  Q30(%)  AvgQual  GC(%)**  
+manual.purged.fa  FASTA   DNA        561  397,432,193      579  708,435.3  12,690,874  52,987  159,821  733,989        0  2,340,970       43       0       0        0  34.25
 ```
-kmc -k21 -t90 -m500 -ci1 -cs10000 @FILES kmcdb tmp
-kmc_tools transform kmcdb histogram kmcdb_k21.hist -cx 10000
-L=$(smudgeplot.py cutoff kmcdb_k21.hist L)
-U=$(smudgeplot.py cutoff kmcdb_k21.hist U)
-kmc_dump kmcdb_k21.hist -ci"$L" -cx"$U" dump -o kmcdb_L"$L"_U"$U".dump
-kmc_tools transform kmcdb -ci"$L" -cx"$U" dump -s kmcdb_L"$L"_U"$U".dump
-smudgeplot.py hetkmers -o kmcdb_L"$L"_U"$U" < kmcdb_L"$L"_U"$U".dump
-smudgeplot.py plot kmcdb_L"$L"_U"$U"_coverages.tsv
-
+threads=10
+short_reads='/path/to/cleaned_short_reads_?.fq'
+assembly="/path/to/assembly"
+kat comp -t 30 -o pe_vs_assembly $short_reads $assembly
 ```
 ### Hi-C Scaffolding
