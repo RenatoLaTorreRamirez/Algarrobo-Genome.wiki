@@ -166,10 +166,26 @@ C:98.5%[S:91.9%,D:6.6%],F:0.6%,M:0.9%,n:2326
 ```
 # Repeat mapping and mark dups for a third round
 ```
+442822944 + 0 in total (QC-passed reads + QC-failed reads)  
+441916774 + 0 primary  
+0 + 0 secondary  
+906170 + 0 supplementary  
+49494275 + 0 duplicates  
+49494275 + 0 primary duplicates  
+436444431 + 0 mapped (98.56% : N/A)  
+435538261 + 0 primary mapped (98.56% : N/A)  
+441916774 + 0 paired in sequencing  
+220958387 + 0 read1  
+220958387 + 0 read2  
+430095516 + 0 properly paired (97.33% : N/A)  
+434103492 + 0 with itself and mate mapped  
+1434769 + 0 singletons (0.32% : N/A)  
+3473102 + 0 with mate mapped to a different chr  
+2011763 + 0 with mate mapped to a different chr (mapQ>=5)
 ```
-pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
+pilon --genome Pilon_round2/assembly_Med2_Pil2.fasta --frags bwa_mapping_sort2.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil3 --outdir Pilon_round3 2>&1 | tee Pilon_round3.log
 ```
-Number of changes: 14893
+Number of changes: 14893  
 **file                                  | format | type | num_seqs     | sum_len | min_len | avg_len    | max_len    | Q1     | Q2     | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
 Pilon_round3/assembly_Med2_Pil3.fasta | FASTA  | DNA     | 2,477 | 461,410,503     | 509 | 186,278 | 12,690,874 | 7,145 | 15,738 | 52,839       | 0 | 1,927,215      | 58      | 0      | 0       | 0 | 34.35
 
@@ -177,10 +193,11 @@ Pilon_round3/assembly_Med2_Pil3.fasta | FASTA  | DNA     | 2,477 | 461,410,503  
 ```
 assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
-pd_config.py $assembly $long_reads
-run_purge_dups.py -p bash config.json purge_dups/src Npallida
+/path/to/scripts/pd_config.py $assembly $long_reads
+/path/to/scripts/run_purge_dups.py -p bash config.json purge_dups/src Npallida
 hist_plot.py -c cutoffs -t "Read depth histogram" PB.stat Npal_haplotigs_hist.png
-
+```
+```
 kmc -k21 -t90 -m500 -ci1 -cs10000 @FILES kmcdb tmp
 kmc_tools transform kmcdb histogram kmcdb_k21.hist -cx 10000
 L=$(smudgeplot.py cutoff kmcdb_k21.hist L)
