@@ -214,7 +214,9 @@ ${pd_path}/bin/calcuts purged/PB.stat > purged/cutoffs 2>purged/calcults.log
 python3 /path/to/purge_dups/scripts/hist_plot.py -c purged/cutoffs purged/PB.stat purged/PB.cov.png #Verify that a single peak is present
 ```
 **file              format  type  num_seqs      sum_len  min_len    avg_len     max_len      Q1       Q2       Q3  sum_gap        N50  N50_num  Q20(%)  Q30(%)  AvgQual  GC(%)**  
-manual.purged.fa  FASTA   DNA        561  397,432,193      579  708,435.3  12,690,874  52,987  159,821  733,989        0  2,340,970       43       0       0        0  34.25
+manual.purged.fa  FASTA   DNA        561  397,432,193      579  708,435.3  12,690,874  52,987  159,821  733,989        0  2,340,970       43       0       0        0  34.25  
+**BUSCO Results with eudicots_odb10**  
+C:98.4%[S:93.3%,D:5.1%],F:0.6%,M:1.0%,n:2326
 ```
 threads=10
 short_reads='/path/to/cleaned_short_reads_?.fq'
