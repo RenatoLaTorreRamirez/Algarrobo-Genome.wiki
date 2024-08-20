@@ -197,6 +197,16 @@ assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
 output_prefix="Npallida"
 minimap2 -t 30 -I 10G -x map-ont $assembly $long_reads | gzip -c - > ${output_prefix}.paf.gz
+/path/to/purge_dups/bin/pbcstat ${output_prefix}.paf.gz
+/path/to/purge_dups/bin/calcuts PB.stat > cutoffs 2>calcults.log
+/path/to/purge_dups/bin/split_fa $assembly > ${assembly}.split
+minimap2 -t 30 -xasm5 -DP ${assembly}.split ${assembly}.split | gzip -c - > ${assembly}.split.self.paf.gz
+python3 /path/to/purge_dups/scripts/hist_plot.py -c cutoffs PB.stat PB.cov.png #Check that cutoffs look right
+/path/to/purge_dups/bin/purge_dups -2 -T cutoffs -c PB.base.cov ${assembly}.split.self.paf.gz > dups.bed 2> purge_dups.log
+/path/to/purge_dups/bin/get_seqs -e dups.bed $assembly
+
+
+
 /path/to/scripts/pd_config.py $assembly $long_reads
 /path/to/scripts/run_purge_dups.py -p bash config.json /path/to/purge_dups/src Npallida
 hist_plot.py -c cutoffs -t "Read depth histogram" PB.stat Npal_haplotigs_hist.png
