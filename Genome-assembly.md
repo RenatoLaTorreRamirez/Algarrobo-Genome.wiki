@@ -223,4 +223,9 @@ short_reads='/path/to/cleaned_short_reads_?.fq'
 assembly="/path/to/assembly"
 kat comp -t 30 -o pe_vs_assembly $short_reads $assembly
 ```
+The assembly was screened for adapters and contaminants from foreign organisms using NCBI's FCS tool (Version 0.5.0) in Galaxy  
+**file                   | format | type | num_seqs     | sum_len | min_len   | avg_len    | max_len       | Q1      | Q2      | Q3 | sum_gap       | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)**  
+Npallida_FCScleaned.fa | FASTA  | DNA       | 555 | 397,173,975     | 579 | 715,628.8 | 12,690,874 | 54,726.5 | 169,188 | 735,514       | 0 | 2,340,970      | 43      | 0      | 0       | 0 | 34.25  
+**BUSCO Results with eudicots_odb10**  
+
 ### Hi-C Scaffolding
