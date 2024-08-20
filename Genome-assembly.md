@@ -1,9 +1,9 @@
-### Connect to the server using ssh
+## Connect to the server using ssh
 ```
 <user>@38.43.142.252
 ```
 
-### Prepare long reads
+## Prepare long reads
 ```
 libs_path="path/to/libraries/directories"
 fastq_output="path/to/fastq/output"
@@ -38,7 +38,7 @@ seqkit rmdup --by-name kraken_filter/long_reads_kraken_unc2.fastq -d kraken_filt
 **file                                              | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len**  
 kraken_filter/long_reads_kraken_unc2_nodups.fastq | FASTQ  | DNA  | 1,002,522 | 19,200,665,956  | 10,000 | 19,152.4 | 220,226
 
-### Prepare short reads
+## Prepare short reads
 **file                                   | format | type    | num_seqs        | sum_len | min_len | avg_len | max_len**  
 ../Raw_Reads/86-SA1_back_up_1.fastq.gz | FASTQ  | DNA  | 226,347,312 | 34,178,444,112     | 151     | 151     | 151
 ```
@@ -61,7 +61,7 @@ kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --m
 kraken_filter/short_reads_kraken_unc__1.fastq | FASTQ  | DNA     | 220,958,387 | 33,296,776,722     | 100   | 150.7     | 151  
 kraken_filter/short_reads_kraken_unc__2.fastq | FASTQ  | Protein | 220,958,387 | 33,260,865,943     | 100   | 150.5     | 151
 
-### Genome profiling
+## Genome profiling
 ```
 threads=5
 short_reads="path/to/cleaned/short_reads_1" # Use "?" to select both directions
@@ -72,7 +72,7 @@ kat plot spectra-mx -i -o kat_plot_spectramx kat_comp-main.mx
 # Upload histogram to GenomeScope
 ```
 
-### Genome assembly and polishing
+## Genome assembly and polishing
 ```
 threads=5
 reads1_cleaned="path/to/reads_1_cleaned_file"
@@ -236,4 +236,4 @@ The assembly was screened for adapters and contaminants from foreign organisms u
 Npallida_FCScleaned.fa | FASTA  | DNA       | 555 | 397,173,975     | 579 | 715,628.8 | 12,690,874 | 54,726.5 | 169,188 | 735,514       | 0 | 2,340,970      | 43      | 0      | 0       | 0 | 34.25  
 **BUSCO Results with eudicots_odb10**  
 
-### Hi-C Scaffolding
+## Hi-C Scaffolding
