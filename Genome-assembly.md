@@ -237,5 +237,7 @@ The assembly was screened for adapters and contaminants from foreign organisms u
 Npallida_FCScleaned.fa | FASTA  | DNA       | 555 | 397,173,975     | 579 | 715,628.8 | 12,690,874 | 54,726.5 | 169,188 | 735,514       | 0 | 2,340,970      | 43      | 0      | 0       | 0 | 34.25  
 **BUSCO Results with eudicots_odb10**  
 C:98.4%[S:93.3%,D:5.1%],F:0.6%,M:1.0%,n:2326  
+**BUSCO Results with fabales_odb10**  
+C:91.1%[S:80.0%,D:11.1%],F:0.8%,M:8.1%,n:5366  
 
 ## Hi-C Scaffolding
