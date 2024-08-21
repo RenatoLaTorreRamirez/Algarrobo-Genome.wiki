@@ -61,5 +61,91 @@ bedtools maskfasta -soft -fi $assembly -bed ${output_dir}/05_full_out/${assembly
 bedtools maskfasta -fi ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.soft.fasta -bed ${output_dir}/05_full_out/${assembly%.fasta}.complex_mask.gff3 -fo ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.soft.complex_mask.hard.fasta
 ```
 
+## Transcriptome assembly
+```
+library="/path/to/library"
+lib_name="Lib1"
+kit_name="SQK-PCB109"
+fastq_name="cDNA_alltissues.fastq"
 
+guppy_basecaller --recursive --input_path $library -save_path $lib_name --config dna_r9.4.1_450bps_sup.cfg --records_per_fastq 0 --trim_strategy dna --disable_trim_barcodes --barcode_kits $kit_name --device 'auto'
+
+cat */*/pass/*.fastq > $fastq_name
+```
+
+```
+threads=30
+fastq_name="cDNA_alltissues.fastq"
+porechop-runner.py -i $fastq_name -o ${fastq_name%.fastq}_porechop.fastq -t $threads
+NanoFilt -q 9 -l 500 ${fastq_name%.fastq}_porechop_nanofilt_q9_l500.fastq
+```
+
+```
+threads=30
+assembly="/path/to/assembly"
+fastq_name="cDNA_alltissues.fastq"
+minimap_output="cDNA_alignment_ref.sam"
+minimap2 -N 1 -a -x splice -g2000 -G5k -t 35 $assembly ${fastq_name%.fastq}_porechop_nanofilt_q9_l500.fastq > $minimap_output
+samtools sort -@ $threads -o ${minimap_output%.sam}.sorted.bam $minimap_output
+```
+
+```
+stringtie_output="transcriptome.gtf"
+stringtie ${minimap_output%.sam}.sorted.bam -m 500 -t -c 1.5 -f 0.05 -s 4.5 -g 250 -p 35 -o $stringtie_output -l NPTR
+# Convert gtf to gff3, extract sequences with isoforms and use for annotation.
+```
+
+## Protein database
+```
+perl varsplic.pl -input uniprot_sprot_plants.dat -check_vsps -crosscheck -error varsplic.err -fasta USP_plants.var.fasta
+perl varsplic.pl -input uniprot_sprot_plants.dat -check_vsps -crosscheck -error varsplic.err -fasta USP_plants.fasta #Without variants
+```
+
+## Alternative transcriptomes
+```
+# Download from NCBI transcriptomes of P. cineraria, N. alba and N. juliflora
+```
+
+## Maker Annotation
+```
+maker -CTL
+```
+Add the masked assembly and turn off the repeat masking. Separate different databases using a comma and specify names preceded with a colon.
+Turn on est2genome and protein2genome
+Require a minimum of 50 aminoacids for protein length
+Modify number of cores to allow parallel runs
+```
+maker -RM_off 2> maker1.err &
+maker -RM_off 2> maker2.err &
+maker -RM_off 2> maker3.err &
+tail -f maker1.err
+```
+
+```
+gff3_merge -n -s -d ${assembly}.master_datastore_index.log > Round1_maker.gff
+fasta_merge -o Round1_maker -d ${assembly}.master_datastore_index.log
+maker2zff -x 0.25 -l 50 -d ${assembly}.master_datastore_index.log
+fathom genome.ann genome.dna -categorize 1000 > categorize.log 2>&1
+fathom uni.ann uni.dna -export 1000 -plus > uni-plus.log 2>&1
+mkdir params
+cd params
+forge ../export.ann ../export.dna > ../forge.log 2>&1
+cd ..
+hmm-assembler.pl genome params > Round1.hmm
+
+samtools faidx $assembly
+awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff | while read rna; do scaffold=`echo ${rna} | awk '{ print $1 }'`; end=`cat ppa_v1.asm.fa.fai | awk -v scaffold="${scaffold}" -v OFS="\t" '{ if ($1 == scaffold) print $2 }'`; echo ${rna} | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'; done | bedtools getfasta -fi $assembly -bed - -fo Round1_transcripts1000.fasta
+
+busco -i Round1_transcripts1000.fasta -o Round1_maker -l eudicots_odb10 -m genome -c $threads --long --augustus_species arabidopsis --tar --augustus_parameters=--progress=true
+mkdir /opt/augustus/config/species/Round1_maker
+cp Round1_maker* /opt/augustus/config/species/Round1_maker/.
+```
+
+```
+cat Round1_maker.gff | grep -P "\test2genome" > Round1_maker.est2genome.gff
+cat Round1_maker.gff | grep -P "\tcdna2genome" > Round1_maker.cdna2genome.gff
+cat Round1_maker.gff | grep -P "\tprotein2genome" > Round1_maker.protein2genome.gff
+```
+Add paths to trained models and gffs. Turn off est2genome and protein2genome
+For the third round activate alt_splice
 
