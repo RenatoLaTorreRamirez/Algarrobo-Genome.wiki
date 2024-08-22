@@ -280,9 +280,3 @@ cat $GFFfile | grep -P "\tmRNA\t" | grep "map04626" | cut -f9 | cut -d'_' -f1,2 
 # Number of genes involved in MAPK signaling pathways: 188
 cat $GFFfile | grep -P "\tmRNA\t" | grep "map04016" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
 ```
-
-
-
-
-
-
