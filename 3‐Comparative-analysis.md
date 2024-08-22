@@ -177,7 +177,7 @@ for i in $(seq 2 18);
   printf "$a\t$b\t$c\n";
 done
 ```
-|Sp     | OG     | Copies|
+|Sp     | Filtered OGs | Filtered Copies|
 |-------|--------|-------|
 |Bauhinia_variegata<1>  | 15496  | 27682|
 |Medicago_truncatula<2> | 14863  | 24588|
@@ -219,17 +219,17 @@ cat PcinSigExpanded.txt NalbSigExpanded.txt | sort | uniq | grep -v -f - NpalSig
 
 for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | cut -f1,$i | grep -Pv "\t$" > N0_${species}.txt; number=$(wc -l N0_${species}.txt | cut -d' ' -f1); printf "$species\t$number\n"; done
 ```
-|Species  | OGs|
-|---------|----|
-|Bauhinia_variegata     | 18095|
-|Glycine_max    | 19157|
-|Medicago_truncatula    | 19130|
-|Neltuma_pallida | 15396|
-|Prosopis_alba  | 17972|
-|Prosopis_cineraria     | 17426|
-|Prunus_persica | 17384|
-|Senna_tora     | 17454|
-|Vitis_vinifera | 19150|
+|Species  | OGs| Copies|
+|---------|----|-------|
+|Bauhinia_variegata     | 18095  | 34682|
+|Glycine_max    | 19157  | 49239|
+|Medicago_truncatula    | 19130  | 43912|
+|Neltuma_pallida | 15396  | 21563|
+|Prosopis_alba  | 17972  | 41219|
+|Prosopis_cineraria     | 17426  | 29783|
+|Prunus_persica | 17384  | 24275|
+|Senna_tora     | 17454  | 36781|
+|Vitis_vinifera | 19150  | 31000|
 ```
 cat N0_Bvar.txt N0_Gmax.txt N0_Mtru.txt N0_Pper.txt N0_Stor.txt N0_Vvin.txt | cut -f1 | sort | uniq | grep -v -f - N0_Npal.txt > N0_OtherAbsNpalPres.txt 
 
