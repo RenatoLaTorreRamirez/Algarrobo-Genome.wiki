@@ -1,35 +1,103 @@
 #Download genome sequences and GFF files
 ```
-## Download GFF and protein data 2024 from NCBI (P. cin, N. alb, S. tor, B. var) and Ensembl (G. max, M. tru, P. per, V. vin)
-# Extract the protein coding genes only. For NCBI data (B.var):
-cat 1-Genomes/Bvar/GCA_022379115.2.gff | grep -v "#" | grep "protein_coding" | cut -f9 | sed 's/Name=/\t/' | cut -f2 | cut -d';' -f1 | grep -f - 1-Genomes/Bvar/GCA_022379115.2.gff > PCG_Bvar.gff
-# Then generate a bed file for primary transcripts (first one appearing in gff)
-python3 -m jcvi.formats.gff bed --type=mRNA --key=Parent --primary_only PCG_Bvar.gff -o PCG_Bvar.bed
-# Catch the peptide sequences with the bed names
-cat PCG_Bvar.bed | cut -f4 | grep -f - PCG_Bvar.gff | grep -P "\tCDS" | cut -f9 | sed 's/protein_id=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | seqkit grep -f - 1-Sequences/Bauhinia_variegata.GCA_022379115.2.pep.fa > PCG_Bvar.pep
-# Repeat the process for S. tor, N alb and P cin
-## For Ensembl data (G. max, M. tru, P. per, V. vin).
-# Get only protein coding genes
-cat 1-Genomes/Gmax/Glycine_max.Glycine_max_v2.1.58.gff3 | grep -v "#" | grep "protein_coding" | cut -f9 | sed 's/Name=/\t/' | cut -f2 | cut -d';' -f1 | grep -f - 1-Genomes/Gmax/Glycine_max.Glycine_max_v2.1.58.gff3 > PCG_Gmax.gff
-# Catch canonical transcripts (representatives)
-cat PCG_Gmax.gff | grep -v "coding;transcript" > PCG_Gmax_canonical.gff
-# Generate bed file with primary transcripts
-python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_Gmax_canonical.gff -o PCG_Gmax_canonical.bed
-# Catch peptide sequences with matching names in bed file
-cat PCG_Gmax_canonical.bed | cut -f4 | sed 's/transcript://' | seqkit grep -f - 1-Sequences/Glycine_max.Glycine_max_v2.1.pep.all.fa > PCG_Gmax_canonical.pep
-## Repeat the process for M. tru, P. per and V. vin
-##For Neltuma pallida:
-# Get longest transcript
-grep ">" 2024-06-02_Npal_rnd3.merged.proteins.fasta | cut -d' ' -f1 | sed 's/>//' > Npal_transcript.names
-cat Npal_transcript.names | cut -d'_' -f1,2 | sort | uniq > Npal_genes.names
-grep ">" 2024-06-02_Npal_rnd3.merged.proteins.fasta | sed 's/QI:/\t/' | cut -f2 | sed 's/|/\t/g' | paste Npal_transcript.names - > Npal_QImetrics.txt
-# grep ">" ../1-Genomes/Npal/2024-05-30_Npal_rnd3.merged.proteins.blast.fasta | sed 's/QI:/\t/' | cut -f2 > Npal_QImetrics.txt
-while read line; do grep $line Npal_QImetrics.txt | sort -k10,10 -rn | cut -f1 | head -n1 >> Npal_longesttranscript.txt; done < Npal_genes.names
-cat Npal_longesttranscript.txt | seqkit grep -f - 2024-06-02_Npal_rnd3.merged.proteins.fasta > ../../NewGFF/PCG_Npal.pep
-cat Npal_longesttranscript.txt | seqkit grep -f - 2024-06-02_Npal_rnd3.merged.transcripts.fasta > ../../NewGFF/PCG_Npal.dna
-cat Npal_longesttranscript.txt | grep -f - 2024-06-02_Npal_rnd3.merged.sorted.gff > ../../NewGFF/PCG_Npal.gff
-python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_Npal.gff -o PCG_Npal.bed
+# Prosopis alba
+wget -O Prosopis_alba.pep.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/004/799/145/GCF_004799145.2_ASM479914v2/GCF_004799145.2_ASM479914v2_protein.faa.gz
+wget -O Prosopis_alba.gff.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/004/799/145/GCF_004799145.2_ASM479914v2/GCF_004799145.2_ASM479914v2_genomic.gff.gz
+gunzip Prosopis_alba.pep.gz
+gunzip Prosopis_alba.gff.gz
+
+# Prosopis cineraria
+wget -O Prosopis_cineraria.pep.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/029/017/545/GCF_029017545.1_ASM2901754v1/GCF_029017545.1_ASM2901754v1_protein.faa.gz
+wget -O Prosopis_cineraria.gff.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCF/029/017/545/GCF_029017545.1_ASM2901754v1/GCF_029017545.1_ASM2901754v1_genomic.gff.gz
+gunzip Prosopis_cineraria.pep.gz
+gunzip Prosopis_cineraria.gff.gz
+
+# Bauhinia variegata
+wget -O Bauhinia_variegata.pep.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/379/115/GCA_022379115.2_ASM2237911v2/GCA_022379115.2_ASM2237911v2_protein.faa.gz
+wget -O Bauhinia_variegata.gff.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/022/379/115/GCA_022379115.2_ASM2237911v2/GCA_022379115.2_ASM2237911v2_genomic.gff.gz
+gunzip Bauhinia_variegata.pep.gz
+gunzip Bauhinia_variegata.gff.gz
+
+# Senna tora
+wget -O Senna_tora.pep.gz  https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/014/851/425/GCA_014851425.1_ASM1485142v1/GCA_014851425.1_ASM1485142v1_protein.faa.gz
+wget -O Senna_tora.gff.gz https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/014/851/425/GCA_014851425.1_ASM1485142v1/GCA_014851425.1_ASM1485142v1_genomic.gff.gz
+gunzip Senna_tora.pep.gz
+gunzip Senna_tora.gff.gz
+
+# Glycine max
+wget -O Glycine_max.pep.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/fasta/glycine_max/pep/Glycine_max.Glycine_max_v2.1.pep.all.fa.gz
+wget -O Glycine_max.gff.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/gff3/glycine_max/Glycine_max.Glycine_max_v2.1.59.gff3.gz
+gunzip Glycine_max.pep.gz
+gunzip Glycine_max.gff.gz
+
+# Medicago truncatula
+wget -O Medicago_truncatula.pep.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/fasta/medicago_truncatula/pep/Medicago_truncatula.MtrunA17r5.0_ANR.pep.all.fa.gz
+wget -O Medicago_truncatula.gff.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/gff3/medicago_truncatula/Medicago_truncatula.MtrunA17r5.0_ANR.59.gff3.gz
+gunzip Medicago_truncatula.pep.gz
+gunzip Medicago_truncatula.gff.gz
+
+# Prunus persica
+wget -O Prunus_persica.pep.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/fasta/prunus_persica/pep/Prunus_persica.Prunus_persica_NCBIv2.pep.all.fa.gz
+wget -O Prunus_persina.gff.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/gff3/prunus_persica/Prunus_persica.Prunus_persica_NCBIv2.59.gff3.gz
+gunzip Prunus_persica.pep.gz
+gunzip Prunus_persica.gff.gz
+
+# Vitis vinifera
+wget -O Vitis_vinifera.pep.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/fasta/vitis_vinifera/pep/Vitis_vinifera.PN40024.v4.pep.all.fa.gz
+wget -O Vitis_vinifera.gff.gz https://ftp.ebi.ac.uk/ensemblgenomes/pub/release-59/plants/gff3/vitis_vinifera/Vitis_vinifera.PN40024.v4.59.gff3.gz
+gunzip Vitis_vinifera.pep.gz
+gunzip Vitis_vinifera.gff.gz
 ```
+
+```
+# Extract protein coding genes for NCBI data
+pep_file="/path/to/protein_genomic"
+gff_file="/path/to/gff"
+
+grep -v "#" $gff_file | grep "protein_coding" | cut -f9 | sed 's/Name=/\t/' | cut -f2 | cut -d';' -f1 | grep -f - $gff_file > PCG_$gff_file
+
+# Generate bed file for primary transcripts
+python3 -m jcvi.formats.gff bed --type=mRNA --key=Parent --primary_only PCG_$gff_file -o PCG_${gff_file%gff}bed
+
+# Catch protein sequences with bed names
+cut -f4 PCG_${gff_file%gff}bed | grep -f - PCG_$gff_file | grep -P "\tCDS" | cut -f9 | sed 's/protein_id=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | seqkit grep -f - $pep_file > PCG_${gff_file%gff}pep
+```
+
+```
+# Extract protein coding genes for Ensembl data
+pep_file="/path/to/protein_genomic"
+gff_file="/path/to/gff"
+
+grep -v "#" $gff_file | grep "protein_coding" | cut -f9 | sed 's/Name=/\t/' | cut -f2 | cut -d';' -f1 | grep -f - $gff_file > PCG_$gff_file
+
+# Catch canonical transcripts (representatives)
+grep -v "coding;transcript" PCG_$gff_file > PCG_${gff_file%.gff}canonical.gff
+
+# Generate bed file with primary transcripts
+python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_${gff_file%.gff}canonical.gff -o PCG_${gff_file%.gff}canonical.bed
+
+# Catch peptide sequences with matching names in bed files
+cut -f4 PCG_${gff_file%.gff}canonical.bed | sed 's/transcript://' | seqkit grep -f - $pep_file > PCG_${gff_file%gff}pep
+```
+
+```
+# For Neltuma pallida
+protein_file="/path/to/proteins"
+transcript_file="/path/to/transcripts"
+gff_file="/path/to/gff"
+
+grep ">" $protein_file | cut -d' ' -f1 | sed 's/>//' > NP_transcript.names
+cut -d'_' -f1,2 NP_transcript.names | sort | uniq > NP_genes.names
+grep ">" $protein_files | sed 's/QI:/\t/' | cut -f2 | sed 's/|/\t/g' | paste NP_transcript.names - > NP_QImetrics.txt
+while read gene; do grep $gene NP_QImetrics.txt | sort -k10,10 -rn | cut -f1 | head -n1 >> NP_longesttranscript.txt; done < NP_genes.names
+seqkit grep -f NP_longesttranscript.txt $protein_file > PCG_${gff_file%gff}pep
+seqkit grep -f NP_longesttranscript.txt $transcript_file > PCG_${gff_file%gff}dna
+grep -f NP_longesttranscript.txt $gff_file > PCG_$gff_file
+python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_$gff_file -o PCG_${gff_file%gff}bed
+```
+
+
+
 
 ```
 threads=30
