@@ -107,22 +107,17 @@ grep -f NP_longesttranscript.txt $gff_file > PCG_$gff_file
 python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_$gff_file -o PCG_${gff_file%gff}bed
 ```
 
-
-
-
+## Family gene inference
 ```
 threads=30
 orthofinder -t $threads -a $threads -f .
 for SCgene in *.fa; do mafft --quiet SCgene > ${SCgene%.fa}.aligned.fa; done
 for SCgene in *.aligned.fa; do seqkit fx2tab $SCgene | cut -f2 > ${SCgene%.fa}.seq.tab; done
-seqkit fx2tab <(ls *.aligned.fa | head -n1) | cut -f1 > Headers.txt
-paste *.seq.tab | sed 's/\t//g' > Pasted_seqs.txt
-paste Headers.txt Pasted_seqs.txt | seqkit tab2fx > SCgenes.merged.fa
+seqkit fx2tab  `ls | head -n1` | cut -f1 > zHeaders.txt
+paste *.seq.tab | sed 's/\t//g' | paste zHeaders.txt - | seqkit tab2fx > SCgenes.merged.fa
 trimal -in SCgenes.merged.fa -out SCgenes.merged.trimed.fa -automated1
-
-#Use modeltest-ng
-
-raxml-ng --msa SCgenes.merged.trimed.fa --model XXXX --prefix SCG3 --threads $threads --seed 1 --outgroup Vitis_vinifera
+modeltest-ng -p 30 -d aa -i SCgenes.merged.trimed.fa -t ml
+raxml-ng --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG3 --threads 30 --seed 1 --outgroup Vitis_vinifera
 ```
 
 ```
