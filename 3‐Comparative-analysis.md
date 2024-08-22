@@ -121,110 +121,80 @@ raxml-ng --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG3 --threa
 raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --tree pars{10} --bs-trees 100 --threads $threads--seed 1 --outgroup Vitis_vinifera
 orthofinder -t $threads -a $threads -s SCG.raxml.bestTree -f .
 ```
+Analyze the results using 3-Orthogroup_analysis.R  
 
+## Gene family dynamics
 ```
+# Filter orthogroups using 3-Orthogroup_analysis.R script.
+threads=30
+families="/path/to/filtered_families"
+scg_tree="/path/to/single_copy_genes_tree"
 
-# Apart from the statistics table (which is different from the HOG statistics used for CAFE analysis), upsetR was used to give a graphical output of shared and unique genes. Script is 3-Orthogroup_analysis.R
-
-############################################### COMPARATIVE GENOMICS: GENE FAMILY DYNAMICS #######################
-# For CAFE analysis, two inputs are needed: the rooted ultrametric tree and the filtered gene counts.
-# Reformat the HOG table and remove orthogroups specific for 1 species and with >100 copies. The sript 3-Orthogroup_analysis.R was used
-sed 's/\r$//' hog_gene_counts.tsv > hog_gene_counts.formated.tsv # This may be needed when copying from Windows
-# For making the ultrametric tree, root node age was selected based on literature
-make_ultrametric.py -r 125 RAxML_bipartitions.RaxMLTree
-# Run CAFE analysis
-cafe5 -c 50 -i hog_gene_counts.formated.tsv -t SCG3.raxml.bestTree.ultrametric.tre
-# Summarize and plot results
+make_ultrametric.py -r 125 $scg_tree
+cafe5 -c 50 -i $families -t ${scg_tree}.ultrametric.tre
 cafeplotter -i results/ -o cafeplotter_results --ignore_branch_length
+```
+```
 # Count changes significant at 0.05
-printf "Sp\tSign\tSigExp\tSigCon\tExp\tCont\tNoChange\n"; while read line;
+printf "Sp\tSign\tSigExp\tSigCon\tExp\tCont\tNoChange\n"
+while read line;
   do
-  a=$(cat result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l); \
-  b=$(cat result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l); \
-  c=$(cat result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l); \
-  d=$(cat result_summary.tsv| awk -v sp=$line '$2 == sp' | awk '$4 > 0' | wc -l); \
-  e=$(cat result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 < 0' | wc -l); \
-  f=$(cat result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 == 0' | wc -l); \
+  a=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l); \
+  b=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l); \
+  c=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l); \
+  d=$(cat cafeplotter_results/result_summary.tsv| awk -v sp=$line '$2 == sp' | awk '$4 > 0' | wc -l); \
+  e=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 < 0' | wc -l); \
+  f=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 == 0' | wc -l); \
   printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\n"; \
-done < <(cat result_summary.tsv | sed '1d' | cut -f2 | sort | uniq)
-# Sp      Sign    SigExp  SigCon  Exp     Cont    NoChange
-# 11      31      1       30      36      102     1653
-# 12      33      15      18      255     81      1455
-# 13      6       3       3       12      7       1772
-# 14      193     172     21      367     183     1241
-# 15      83      43      40      88      230     1473
-# 16      186     157     29      334     123     1334
-# 17      79      69      10      156     82      1553
-# Bauhinia_variegata      201     142     59      432     501     858
-# Glycine_max     528     467     61      887     244     660
-# Medicago_truncatula     320     228     92      394     599     798
-# Neltuma_alba    1352    1252    100     1260    111     420
-# Neltuma_pallida 1122    94      1028    96      1151    544
-# Prosopis_cineraria      141     118     23      320     364     1107
-# Prunus_persica  72      52      20      174     1184    433
-# Senna_tora      289     82      207     186     872     733
-# Vitis_vinifera  71      64      7       277     870     644
+done < <(cat cafeplotter_results/result_summary.tsv | sed '1d' | cut -f2 | sort | uniq)
 
-printf "Sp\tOG\tCopies\n"; for i in $(seq 2 18); do a=$(cut -f $i Base_count.tab | head -n1); b=$(cut -f $i Base_count.tab | sed '1d' | awk '$1 > 0' | wc -l); c=$(cut -f $i Base_count.tab | sed '1d' | awk '{s+=$1}END{print s}'); printf "$a\t$b\t$c\n"; done
-# Sp      OG      Copies
-# Medicago_truncatula<1>  14865   24600
-# Glycine_max<2>  15336   37632
-# Neltuma_pallida<3>      13133   17995
-# Neltuma_alba<4> 14776   30906
-# Prosopis_cineraria<5>   14713   23307
-# Senna_tora<6>   13915   19731
-# Bauhinia_variegata<7>   15502   27701
-# Prunus_persica<8>       15781   19927
-# Vitis_vinifera<9>       17772   24715
-# <10>    17772   25706
-# <11>    17772   25208
-# <12>    16930   24557
-# <13>    16663   24297
-# <14>    15864   25171
-# <15>    15898   22458
-# <16>    15432   22982
-# <17>    15153   22935
+printf "Sp\tOG\tCopies\n"
+for i in $(seq 2 18);
+  do
+  a=$(cut -f $i results/Base_count.tab | head -n1);
+  b=$(cut -f $i results/Base_count.tab | sed '1d' | awk '$1 > 0' | wc -l);
+  c=$(cut -f $i results/Base_count.tab | sed '1d' | awk '{s+=$1}END{print s}');
+  printf "$a\t$b\t$c\n";
+done
 
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$17 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
 
-### Significant orthogroups within Prosopis sl group including Npal not reducing significantly
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$17 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
 
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 >= 0' | cut -f1 > NpalSigExpanded.txt
 
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$4 >= 0' | cut -f1 > NpalSigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$5 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
 
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$5 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
-
-cat ../Base_branch_probabilities.tab | sed '1d' | awk '$6 <= 0.05' | cut -f1 | grep -f - ../Base_change.tab | awk '$6 >= 0' | cut -f1 > PcinSigExpanded.txt
+cat results/Base_branch_probabilities.tab | sed '1d' | awk '$6 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$6 >= 0' | cut -f1 > PcinSigExpanded.txt
 
 cat 16Sig17noSigNpalnoSigExpanded.txt 17SigNpalnoSigExpanded.txt NpalSigExpanded.txt | sort | uniq > Prosopis_Expanded.txt
-# 411/821 genes for 120/194 gene families
 
 cat Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
-# Same as before but only expanding in Npal branch
-cat PcinSigExpanded.txt NalbSigExpanded.txt | sort | uniq | grep -v -f - NpalSigExpanded.txt > Algarrobo_Only_Expanded.txt
-# 188/381 genes from 60/92 gene families
 
-# Get groups present in Prosopis s.l group including Npal but absent in the others
+cat PcinSigExpanded.txt NalbSigExpanded.txt | sort | uniq | grep -v -f - NpalSigExpanded.txt > Algarrobo_Only_Expanded.txt
+
 cat N0.tsv | sed '1d' | cut -f1,11 | grep -Pv "\t$" > Groups/N0_Stor.txt # Do this for each species
-cat N0_Bvar.txt N0_Gmax.txt N0_Mtru.txt N0_Pper.txt N0_Stor.txt N0_Vvin.txt | cut -f1 | sort | uniq | grep -v -f - N0_Npal.txt > N0_OtherAbsNpalPres.txt # 605/1309 genes from 452/878 gene families
+
+cat N0_Bvar.txt N0_Gmax.txt N0_Mtru.txt N0_Pper.txt N0_Stor.txt N0_Vvin.txt | cut -f1 | sort | uniq | grep -v -f - N0_Npal.txt > N0_OtherAbsNpalPres.txt 
 
 # Significant orthogroups with N pallida significant
-cat ../Base_family_results.txt | awk '$2 < 0.05' | cut -f1 | grep -f - ../Base_branch_probabilities.tab | awk '$4 < 0.05' > Sig_at_p.05_Npal.05.txt
+cat results/Base_family_results.txt | awk '$2 < 0.05' | cut -f1 | grep -f - results/Base_branch_probabilities.tab | awk '$4 < 0.05' > Sig_at_p.05_Npal.05.txt
 # Changes of significantly rapidly evolving Families including Npal
-cat Sig_at_p.05_Npal.05.txt | cut -f1 | grep -f - ../Base_change.tab > Change_at_p.05_Npal.05.txt
+cat Sig_at_p.05_Npal.05.txt | cut -f1 | grep -f - results/Base_change.tab > Change_at_p.05_Npal.05.txt
 # Counts of significantly rapidly evolving Families including Npal
-cat Sig_at_p.05_Npal.05.txt | cut -f1 | grep -f - ../Base_count.tab > Count_at_p.05_Npal.05.txt
-
+cat Sig_at_p.05_Npal.05.txt | cut -f1 | grep -f - results/Base_count.tab > Count_at_p.05_Npal.05.txt
+```
+```
 # Get OG and CAFE p values to paste to GFF
 cat Change_at_p.05_Npal.05.txt | awk '$4 > 0' | cut -f1 | grep -f - N0.tsv | cut -f8 | sed 's/, /\n/g' | cut -d'_' -f1,2 | grep -f - 2024-6-02_Npal_rnd3.merged.sorted.blast.interpro.emapper.decorated.gff | grep -P "\tmRNA\t" > Expanded_genes.gff
 cat Expanded_genes.gff | cut -f9 | cut -d';' -f1 | sed 's/ID=//' > Expanded_gene_names.txt
 while read line; do a=$(echo $line | cut -d'_' -f1,2 | grep -f - N0.tsv | cut -f1); b=$(grep $a ../3-CAFE/results/Base_family_results.txt | cut -f2); c=$(grep $a ../3-CAFE/results/Base_branch_probabilities.tab | cut -f4); d=$(grep $a OG_onlyNPal.txt); printf "$line\t$a\t$b\t$c\t$d\n"; done < Expanded_gene_names.txt > Expanded_gene_info.txt
-
-############################################## COMPARATIVE GENOMICS: GO ENRICHMENT ANALYSIS #######################
+```
+### Enrichment analysis
+```
 # Append all gene models with GO terms
 cat Npal_longesttranscript.txt | grep -f - 2024-6-02_Npal_rnd3.merged.sorted.blast.interpro.emapper.decorated.gff | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | cut -d';' -f1 | sed 's/ID=//' > Allgene_names.txt
 cat Npal_longesttranscript.txt | grep -f - 2024-6-02_Npal_rnd3.merged.sorted.blast.interpro.emapper.decorated.gff | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' > Allgene_terms.txt
