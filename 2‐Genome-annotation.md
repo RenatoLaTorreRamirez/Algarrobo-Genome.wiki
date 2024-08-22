@@ -174,10 +174,34 @@ Run an additional maker run only to format the predicted gene models with domain
 
 ```
 gff_predicted_file="/path/to/gff_predicted"
-transcripts_predicted="/path/to/transcripts_predicted"
-proteins_predicted="/path/to/proteins_predicted"
+transcript_predicted="/path/to/transcripts_predicted"
+protein_predicted="/path/to/proteins_predicted"
 
-gff3_merge -o ${assembly}.merged.gff ${gff_file%.gff}.filtered2.gff $gff_predicted_file
-cat
-
+gff3_merge -o ${gff_file%.gff}.merged.gff.merged.gff ${gff_file%.gff}.filtered2.gff $gff_predicted_file
+cat ${transcript_fasta%.fasta}.nomasked.fasta $transcript_predicted > ${transcript_fasta%.fasta}.merged.fasta
+cat ${protein_fasta%.fasta}.nomasked.fasta $protein_predicted > ${protein_fasta%.fasta}.merged.fasta
 ```
+Rename annotations
+```
+gff3sort.pl --precise --chr_order natural ${gff_file%.gff}.merged.gff > ${gff_file%.gff}.merged.sorted.gff
+maker_map_ids --prefix NPAL_ --sufix _R --iterate 1 --justify 6 ${gff_file%.gff}.merged.sorted.gff > ${gff_file%.gff}.merged.sorted.map
+map_gff_ids ${gff_file%.gff}.merged.sorted.map ${gff_file%.gff}.merged.sorted.gff
+map_fasta_ids ${gff_file%.gff}.merged.sorted.map ${protein_fasta%.fasta}.merged.fasta
+map_fasta_ids ${gff_file%.gff}.merged.sorted.map ${transcript_fasta%.fasta}.merged.fasta
+```
+Functional annotation
+```
+threads=10
+uniprot_db="/path/to/uniprot_db"
+makeblastdb -in $uniprot_db -input_type fasta -dbtype prot
+blastp -db $uniprot_db -query ${protein_fasta%.fasta}.merged.fasta -out maker2uni.blastp -evalue .000001 -outfmt 6 -num_alignments 1 -seg yes -soft_masking true -lcase_masking -max_hsps 1 -num_threads $threads
+maker_functional_fasta $uniprot_db maker2uni.blastp ${transcript_fasta%.fasta}.merged.fasta > ${transcript_fasta%.fasta}.merged.blast.fasta
+seqkit fx2tab ${transcript_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit tab2fx > ${transcript_fasta%.fasta}.merged.sorted.blast.fasta
+maker_functional_fasta $uniprot_db maker2uni.blastp ${protein_fasta%.fasta}.merged.fasta > ${protein_fasta%.fasta}.merged.blast.fasta
+seqkit fx2tab ${protein_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit tab2fx > ${protein_fasta%.fasta}.merged.sorted.blast.fasta
+maker_functional_gff $uniprot_db maker2uni.blastp ${gff_file%.gff}.merged.sorted.gff > ${gff_file%.gff}.merged.sorted.blast.gff
+```
+
+
+
+
