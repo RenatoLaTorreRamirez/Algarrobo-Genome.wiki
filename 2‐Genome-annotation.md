@@ -160,6 +160,24 @@ seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 >
 cat remove_names.txt | grep -v -f - $gff_file > ${gff_file%.gff}.filtered1.gff
 cat remove_names.txt | cut -d'-' -f1-5 | grep -f - ${gff_file%.gff}.filtered1.gff | grep -P "\tmRNA\t" | cut -f9 | sed 's/Parent=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | grep -v -f - remove_names.txt | cut -d'-' -f1-5 | sed 's/$/;/' | grep -v -f - ${gff_file%.gff}.filtered1.gff > ${gff_file%.gff}.filtered2.gff
 ```
+Get predicted-only gene models without masked regions
+```
+non_overlapping_proteins="/path/to/predictions"
+seqkit grep -v --by-seq -p "X" $non_overlapping_proteins > ${non_overlapping_proteins}.nomasked.fasta
+```
+Identify predicted-only gene models with Pfam domains
+```
+interproscan.sh -appl PfamA -iprlookup -goterms -f tsv -i ${non_overlapping_proteins}.nomasked.fasta
+cut -f1 ${non_overlapping_proteins}.nomasked.fasta.tsv | sort | uniq | sed 's/processed/abinit/' | grep -f - $gff_file > ${gff_file%.gff}.predicted_wdom.gff
+```
+Run an additional maker run only to format the predicted gene models with domains.  
 
+```
+gff_predicted_file="/path/to/gff_predicted"
+transcripts_predicted="/path/to/transcripts_predicted"
+proteins_predicted="/path/to/proteins_predicted"
 
+gff3_merge -o ${assembly}.merged.gff ${gff_file%.gff}.filtered2.gff $gff_predicted_file
+cat
 
+```
