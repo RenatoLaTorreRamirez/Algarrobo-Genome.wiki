@@ -407,11 +407,11 @@ Chr1,Chr2,Chr3,Chr4,Chr5,Chr6,Chr7,Chr8,Chr9,Chr10,Chr11,Chr12,Chr13,Chr14
 ```
 nano layout_Vvin.Npal.Gmax.col.txt
 ```
-# y, xstart, xend, rotation, color, label, va,  bed  
+'# y, xstart, xend, rotation, color, label, va,  bed  
  .9,     .1,    .8,       0,      , Vitis vinifera, top, PCG_Vvin_canonical.bed  
  .5,     .1,    .8,       0,      , Neltuma pallida, top, PCG_Npal.bed  
  .1,     .1,    .8,       0,      , Glycine max, bottom, PCG_Gmax_canonical.bed  
-# edges  
+'# edges  
 e, 0, 1, PCG_Npal.PCG_Vvin_canonical.anchors.simple.col  
 e, 1, 2, PCG_Npal.PCG_Gmax_canonical.anchors.simple.col
 ```
