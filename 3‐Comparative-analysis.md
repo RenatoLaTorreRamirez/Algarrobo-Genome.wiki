@@ -147,7 +147,26 @@ while read line;
   f=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 == 0' | wc -l); \
   printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\n"; \
 done < <(cat cafeplotter_results/result_summary.tsv | sed '1d' | cut -f2 | sort | uniq)
-
+```
+|Sp     | Sig   | SigExp | SigCon | Exp    | Cont   | NoChange|
+|-------|-------|--------|--------|--------|--------|--------|
+|Bauhinia_variegata     | 165    | 129    | 36     | 394    | 516    | 764|
+|Glycine_max    | 466    | 406    | 60 | 791 | 242    | 641|
+|Medicago_truncatula    | 304    | 215    | 89     | 377    | 538    | 759|
+|Neltuma_pallida | 1050   | 87     | 963    | 89     | 1074   | 511|
+|Prosopis_alba  | 1257   | 1137   | 120    | 1146   | 131    | 397|
+|Prosopis_cineraria     | 131    | 108    | 23     | 297    | 390    | 987|
+|Prunus_persica | 68     | 51     | 17 | 161 | 1120   | 393|
+|Senna_tora     | 281    | 79     | 202    | 170    | 847    | 657|
+|Vitis_vinifera | 73     | 66     | 7 | 273 | 782    | 619|
+|11     | 29     | 1      | 28     | 34 | 105 | 1535|
+|12     | 32     | 13     | 19     | 247    | 79     | 1348|
+|13     | 5      | 3      | 2      | 12 | 9   | 1653|
+|14     | 185    | 163    | 22     | 346    | 213    | 1115|
+|15     | 75     | 37     | 38     | 84 | 220 | 1370|
+|16     | 179    | 154    | 25     | 311    | 115    | 1248|
+|17     | 75     | 64     | 11     | 148    | 78     | 1448|
+```
 printf "Sp\tOG\tCopies\n"
 for i in $(seq 2 18);
   do
@@ -156,7 +175,27 @@ for i in $(seq 2 18);
   c=$(cut -f $i results/Base_count.tab | sed '1d' | awk '{s+=$1}END{print s}');
   printf "$a\t$b\t$c\n";
 done
-
+```
+|Sp     | OG     | Copies|
+|-------|--------|-------|
+|Bauhinia_variegata<1>  | 15496  | 27682|
+|Medicago_truncatula<2> | 14863  | 24588|
+|Glycine_max<3> | 15333  | 37618|
+|Neltuma_pallida<4>     | 13134  | 17987|
+|Prosopis_alba<5>       | 14774  | 30886|
+|Prosopis_cineraria<6>  | 14716  | 23304|
+|Senna_tora<7>  | 13924  | 19599|
+|Prunus_persica<8>      | 15785  | 19937|
+|Vitis_vinifera<9>      | 17762  | 24723|
+|<10>   | 17762  | 25710|
+|<11>   | 17762  | 25205|
+|<12>   | 16924  | 24550|
+|<13>   | 16660  | 24293|
+|<14>   | 15858  | 25163|
+|<15>   | 15903  | 22450|
+|<16>   | 15433  | 22977|
+|<17>   | 15155  | 22925|
+```
 cat results/Base_branch_probabilities.tab | sed '1d' | awk '$17 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
 cat results/Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
 cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
