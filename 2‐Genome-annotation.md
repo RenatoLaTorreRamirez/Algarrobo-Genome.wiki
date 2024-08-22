@@ -200,7 +200,88 @@ seqkit fx2tab ${transcript_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit 
 maker_functional_fasta $uniprot_db maker2uni.blastp ${protein_fasta%.fasta}.merged.fasta > ${protein_fasta%.fasta}.merged.blast.fasta
 seqkit fx2tab ${protein_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit tab2fx > ${protein_fasta%.fasta}.merged.sorted.blast.fasta
 maker_functional_gff $uniprot_db maker2uni.blastp ${gff_file%.gff}.merged.sorted.gff > ${gff_file%.gff}.merged.sorted.blast.gff
+
+interproscan.sh -appl PfamA -iprlookup -goterms -f tsv -i ${protein_fasta%.fasta}.merged.sorted.blast.fasta
+ipr_update_gff ${gff_file%.gff}.merged.sorted.blast.gff ${protein_fasta%.fasta}.merged.sorted.blast.fasta.tsv > ${gff_file%.gff}.merged.sorted.blast.interpro.gff
+
+emapper.py -i ${protein_fasta%.fasta}.merged.sorted.blast.fasta --output_dir EM_Viridiplantae --cpu $threads --dbmem --report_orthologs --excel --decorate_gff ${gff_file%.gff}.merged.sorted.blast.interpro.gff -o ${gff_file%.gff}.merged.sorted.blast.interpro --tax_scope Viridiplantae
 ```
+
+Annotation evaluation
+```
+QIfile="/path/to/QI_metrics"
+# Number of gene models without UTR: 11,863
+cat $QIfile | awk '$2==0 && $9==0' | wc -l
+# Number of gene models with both UTRs: 11,500
+cat $QIfile | awk '$2>0 && $9>0' | wc -l
+# Number of gene models with 5UTR: 12,833
+cat $QIfile | awk '$2>0' | wc -l
+# Number of gene models with 3UTR: 13,802
+cat $QIfile | awk '$9>0' | wc -l
+# Mean 5UTR length: 315.013
+cat $QIfile | cut -f2 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+# Mean 3UTR length: 500.779
+cat $QIfile | cut -f9 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+# Number gene models with exons covered by EST: 15,306
+cat $QIfile | awk '$4>0' | wc -l
+# Number of gene models with exons covered by EST, or EST or Protein: 20,601
+cat $QIfile | awk '$5>0' | wc -l
+# Average fraction of exons covered by EST: 0.854569
+cat $QIfile | awk '$4>0' | cut -f4 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+# Average fraction of exons covered by EST or Protein: 0.932506
+cat $QIfile | awk '$5>0' | cut -f5 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+# Number of gene models with more than 1 exon: 23,838
+cat $QIfile | awk '$8>1' | wc -l
+# Number of gene models with more than 1 exon with splice sites covered by EST: 14,761
+cat $QIfile | awk '$8>1' | awk '$3>0' | wc -l
+# Average fraction of splice sites covered by EST: 0.874982
+cat $QIfile | awk '$8>1' | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
+## Functional annotation statistics
+# Number of gene models annotated with InterPro: 23,201
+cat 2024-05-31_Npal_rnd3.merged2.proteins.sorted.blast.fasta.tsv | cut -f1 | sort | uniq | wc -l
+GFFfile=2024_Algarrobo_rnd6.genes.maker.ipr.blast.emapper.decorated.gff
+# Number of gene models annotated with SwissProt
+cat $GFFfile | grep -P "\tmRNA" | cut -f9 | grep -v "Note=Protein of unknown function" | wc -l
+# Number of gene models annotated with EggNOG
+cat $GFFfile | grep -P "\tmRNA" | cut -f9 | grep "em_target" | wc -l
+# Functional annotation overlaps were drawn in a Venn diagram
+# Number of gene models with COG categories: 22,440
+cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -d'#' -f2 | cut -d';' -f1 | grep -v "None" | wc -l
+# Get list of COG categories for all gene models:
+cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -d'#' -f2 | cut -d';' -f1 | grep -v "None" | grep -o . | sort | uniq -c | sort -rn | head
+# Get matches to SwissProt proteins
+cat $GFFfile | grep -P "\tmRNA\t" | grep "Note=Similar to" | cut -f9 | sed 's/Note=/#/' | cut -d'#' -f2 | cut -d';' -f1 | sed 's/(Fragment/(fragment/' | sed 's/([A-Z][a-z][a-z]/\t/' | cut -f2 | cut -d')' -f1 | sort | uniq -c | sort -rn | head
+# Get KEGG pathway list for all gene models
+cat $GFFfile | grep -P "\tmRNA" | grep "em_KEGG_Pathway" | sed 's/em_KEGG_Pathway=/\t/' | cut -f10 | cut -d';' -f1 | sed 's/n/\n/g' | sort | uniq -c | sort -rn | head
+# Get PFAM list for all gene models
+cat 2024-05-31_Npal_rnd3.merged2.proteins.sorted.blast.fasta.tsv | cut -f1,5 | sort | uniq | cut -f2 | sort | uniq -c | sort -rn | head
+# Get number of protein kinase domains identified with EggNOG: 814
+cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase" | wc -l
+# Get number of protein kinase tyr domains identified with EggNOG:568
+cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase_Tyr" | wc -l
+# Get number of LRR domains identified with EggNOG: 463
+cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "LRR" | wc -l
+# Get number of PPR domains identified with EggNOG: 465
+cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "PPR" | wc -l
+# Number of gene models involved in carbon fixation modules: 88
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map00710" | wc -l
+# Number of genes involved in carbon fixation modules: 80
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map00710" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+# Number of gene models involved in biosynthesis of secondary metabolites: 1,775
+cat $GFFfile | grep -P "\tmRNA" | grep "map01110" | wc -l
+# Number of genes involved in biosynthesis of secondary metabolites: 1,658
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+# Number of gene models also involved in biosynthesis of secondary metabolites: 15
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map00940" | grep -v "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+# Number of genes involved in signal transduction pathways: 312
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map04075" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+# Number of genes involved in plant-pathogen interaction: 245
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map04626" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+# Number of genes involved in MAPK signaling pathways: 188
+cat $GFFfile | grep -P "\tmRNA\t" | grep "map04016" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+```
+
+
 
 
 
