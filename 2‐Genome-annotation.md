@@ -122,8 +122,8 @@ tail -f maker1.err
 ```
 
 ```
-gff3_merge -n -s -d ${assembly}.master_datastore_index.log > Round1_maker.gff
-fasta_merge -o Round1_maker -d ${assembly}.master_datastore_index.log
+gff3_merge -n -s -d ${assembly}.master_datastore_index.log > ${assembly}_Round1_maker.gff
+fasta_merge -o ${assembly}_Round1_maker -d ${assembly}.master_datastore_index.log
 maker2zff -x 0.25 -l 50 -d ${assembly}.master_datastore_index.log
 fathom genome.ann genome.dna -categorize 1000 > categorize.log 2>&1
 fathom uni.ann uni.dna -export 1000 -plus > uni-plus.log 2>&1
@@ -131,21 +131,35 @@ mkdir params
 cd params
 forge ../export.ann ../export.dna > ../forge.log 2>&1
 cd ..
-hmm-assembler.pl genome params > Round1.hmm
+hmm-assembler.pl genome params > ${assembly}_Round1.hmm
 
 samtools faidx $assembly
-awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff | while read rna; do scaffold=`echo ${rna} | awk '{ print $1 }'`; end=`cat ppa_v1.asm.fa.fai | awk -v scaffold="${scaffold}" -v OFS="\t" '{ if ($1 == scaffold) print $2 }'`; echo ${rna} | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'; done | bedtools getfasta -fi $assembly -bed - -fo Round1_transcripts1000.fasta
+awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff | while read rna; do scaffold=`echo ${rna} | awk '{ print $1 }'`; end=`cat ppa_v1.asm.fa.fai | awk -v scaffold="${scaffold}" -v OFS="\t" '{ if ($1 == scaffold) print $2 }'`; echo ${rna} | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'; done | bedtools getfasta -fi $assembly -bed - -fo ${assembly}_Round1_transcripts1000.fasta
 
-busco -i Round1_transcripts1000.fasta -o Round1_maker -l eudicots_odb10 -m genome -c $threads --long --augustus_species arabidopsis --tar --augustus_parameters=--progress=true
-mkdir /opt/augustus/config/species/Round1_maker
-cp Round1_maker* /opt/augustus/config/species/Round1_maker/.
+busco -i ${assembly}_Round1_transcripts1000.fasta -o ${assembly}_Round1_maker -l embryophyta_odb10 -m genome -c $threads --long --augustus_species arabidopsis --tar --augustus_parameters=--progress=true
+mkdir /opt/augustus/config/species/${assembly}_Round1_maker
+cp ${assembly}_Round1_maker* /opt/augustus/config/species/${assembly}_Round1_maker/.
 ```
 
 ```
-cat Round1_maker.gff | grep -P "\test2genome" > Round1_maker.est2genome.gff
-cat Round1_maker.gff | grep -P "\tcdna2genome" > Round1_maker.cdna2genome.gff
-cat Round1_maker.gff | grep -P "\tprotein2genome" > Round1_maker.protein2genome.gff
+cat ${assembly}_Round1_maker.gff | grep -P "\test2genome" > ${assembly}_Round1_maker.est2genome.gff
+cat ${assembly}_Round1_maker.gff | grep -P "\tcdna2genome" > ${assembly}_Round1_maker.cdna2genome.gff
+cat ${assembly}_Round1_maker.gff | grep -P "\tprotein2genome" > ${assembly}_Round1_maker.protein2genome.gff
 ```
-Add paths to trained models and gffs. Turn off est2genome and protein2genome
-For the third round activate alt_splice
+Add paths to trained models and gffs. Turn off est2genome and protein2genome.  
+Repeat for a third round and activate alt_splice.  
+
+Remove transcripts containing masked regions
+```
+protein_fasta="/path/to/proteins"
+transcript_fasta="/path/to/transcripts"
+gff_file="/path/to/gff"
+seqkit grep -v --by-seq -p "X" $protein_fasta > ${protein_fasta%.fasta}.nomasked.fasta
+seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 | seqkit grep -r -n -f - $transcript_fasta > ${transcript_fasta%.fasta}.nomasked.fasta
+seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 > remove_names.txt
+cat remove_names.txt | grep -v -f - $gff_file > ${gff_file%.gff}.filtered1.gff
+cat remove_names.txt | cut -d'-' -f1-5 | grep -f - ${gff_file%.gff}.filtered1.gff | grep -P "\tmRNA\t" | cut -f9 | sed 's/Parent=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | grep -v -f - remove_names.txt | cut -d'-' -f1-5 | sed 's/$/;/' | grep -v -f - ${gff_file%.gff}.filtered1.gff > ${gff_file%.gff}.filtered2.gff
+```
+
+
 
