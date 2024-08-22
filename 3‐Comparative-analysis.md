@@ -135,18 +135,19 @@ cafe5 -c 50 -i $families -t ${scg_tree}.ultrametric.tre
 cafeplotter -i results/ -o cafeplotter_results --ignore_branch_length
 ```
 ```
+cafeplotter_output="/path/to/result_summary.tsv"
 # Count changes significant at 0.05
 printf "Sp\tSign\tSigExp\tSigCon\tExp\tCont\tNoChange\n"
 while read line;
   do
-  a=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l); \
-  b=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l); \
-  c=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l); \
-  d=$(cat cafeplotter_results/result_summary.tsv| awk -v sp=$line '$2 == sp' | awk '$4 > 0' | wc -l); \
-  e=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 < 0' | wc -l); \
-  f=$(cat cafeplotter_results/result_summary.tsv | awk -v sp=$line '$2 == sp' | awk '$4 == 0' | wc -l); \
+  a=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l); \
+  b=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l); \
+  c=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l); \
+  d=$(cat $cafeplotter_output| awk -v sp=$line '$2 == sp' | awk '$4 > 0' | wc -l); \
+  e=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$4 < 0' | wc -l); \
+  f=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$4 == 0' | wc -l); \
   printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\n"; \
-done < <(cat cafeplotter_results/result_summary.tsv | sed '1d' | cut -f2 | sort | uniq)
+done < <(cat $cafeplotter_output | sed '1d' | cut -f2 | sort | uniq)
 ```
 |Sp     | Sig   | SigExp | SigCon | Exp    | Cont   | NoChange|
 |-------|-------|--------|--------|--------|--------|--------|
@@ -196,26 +197,27 @@ done
 |<16>   | 15433  | 22977|
 |<17>   | 15155  | 22925|
 ```
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$17 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
+cd results
+sed '1d' Base_branch_probabilities.tab | awk '$17 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$4 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
 
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$18 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$4 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
 
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$4 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$4 >= 0' | cut -f1 > NpalSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$4 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$4 >= 0' | cut -f1 > NpalSigExpanded.txt
 
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$5 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
 
-cat results/Base_branch_probabilities.tab | sed '1d' | awk '$6 <= 0.05' | cut -f1 | grep -f - results/Base_change.tab | awk '$6 >= 0' | cut -f1 > PcinSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 >= 0' | cut -f1 > PcinSigExpanded.txt
 
 cat 16Sig17noSigNpalnoSigExpanded.txt 17SigNpalnoSigExpanded.txt NpalSigExpanded.txt | sort | uniq > Prosopis_Expanded.txt
 
-cat Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
+grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
 
 cat PcinSigExpanded.txt NalbSigExpanded.txt | sort | uniq | grep -v -f - NpalSigExpanded.txt > Algarrobo_Only_Expanded.txt
 
-cat N0.tsv | sed '1d' | cut -f1,11 | grep -Pv "\t$" > Groups/N0_Stor.txt # Do this for each species
+sed '1d' N0.tsv | cut -f1,11 | grep -Pv "\t$" > Groups/N0_Stor.txt # Do this for each species
 
 cat N0_Bvar.txt N0_Gmax.txt N0_Mtru.txt N0_Pper.txt N0_Stor.txt N0_Vvin.txt | cut -f1 | sort | uniq | grep -v -f - N0_Npal.txt > N0_OtherAbsNpalPres.txt 
 
