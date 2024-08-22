@@ -118,10 +118,12 @@ paste *.seq.tab | sed 's/\t//g' | paste zHeaders.txt - | seqkit tab2fx > SCgenes
 trimal -in SCgenes.merged.fa -out SCgenes.merged.trimed.fa -automated1
 modeltest-ng -p 30 -d aa -i SCgenes.merged.trimed.fa -t ml
 raxml-ng --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG3 --threads 30 --seed 1 --outgroup Vitis_vinifera
+raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --tree pars{10} --bs-trees 100 --threads $threads--seed 1 --outgroup Vitis_vinifera
+orthofinder -t $threads -a $threads -s SCG.raxml.bestTree -f .
 ```
 
 ```
-orthofinder -t 60 -a 60 -s RAxML_bipartitions.RaxMLTree -f NewPeps/ #"-s" will take into account the tree for the orthology inference
+
 # Apart from the statistics table (which is different from the HOG statistics used for CAFE analysis), upsetR was used to give a graphical output of shared and unique genes. Script is 3-Orthogroup_analysis.R
 
 ############################################### COMPARATIVE GENOMICS: GENE FAMILY DYNAMICS #######################
