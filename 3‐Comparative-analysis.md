@@ -200,15 +200,13 @@ done
 cd results
 sed '1d' Base_branch_probabilities.tab | awk '$17 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
 sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$4 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
 sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$4 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$4 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$4 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$4 >= 0' | cut -f1 > NpalSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 >= 0' | cut -f1 > PcinSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 >= 0' | cut -f1 > NpalSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 >= 0' | cut -f1 > NalbSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$7 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$7 >= 0' | cut -f1 > PcinSigExpanded.txt
 cat 16Sig17noSigNpalnoSigExpanded.txt 17SigNpalnoSigExpanded.txt NpalSigExpanded.txt | sort | uniq > Prosopis_Expanded.txt
-grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
-cat PcinSigExpanded.txt NalbSigExpanded.txt | sort | uniq | grep -v -f - NpalSigExpanded.txt > Algarrobo_Only_Expanded.txt
 
 for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | cut -f1,$i | grep -Pv "\t$" > N0_${species}.txt; number=$(wc -l N0_${species}.txt | cut -d' ' -f1); printf "$species\t$number\n"; done
 ```
@@ -225,45 +223,40 @@ for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | c
 |Vitis_vinifera | 19150  | 31000|
 ```
 cat N0_Bauhinia_variegata.txt N0_Glycine_max.txt N0_Medicago_truncatula.txt N0_Prunus_persica.txt N0_Senna_tora.txt N0_Vitis_vinifera.txt | cut -f1 | sort | uniq | grep -v -f - N0_Neltuma_pallida.txt > N0_OtherAbsNpalPres.txt
-
-# Significant orthogroups with N pallida significant
-awk '$2 < 0.05' Base_family_results.txt | cut -f1 | grep -f - Base_branch_probabilities.tab | awk '$5 < 0.05' > Sig_at_p.05_Npal.05.txt
-# Changes of significantly rapidly evolving Families including Npal
-cut -f1 Sig_at_p.05_Npal.05.txt | grep -f - Base_change.tab > Change_at_p.05_Npal.05.txt
-# Counts of significantly rapidly evolving Families including Npal
-cut -f1 Sig_at_p.05_Npal.05.txt | grep -f - Base_count.tab > Count_at_p.05_Npal.05.txt
 ```
 Get OG and CAFE p values to paste to GFF
 ```
 gff_file="/path/to/gff"
-Npal_column=7 #Change depending on the N0 output
-awk '$5 > 0' Change_at_p.05_Npal.05.txt | cut -f1 | grep -f - N0.tsv | cut -f $Npal_column | sed 's/, /\n/g' | cut -d'_' -f1,2 | awk 'NF' | grep -f - $gff_file | grep -P "\tmRNA\t" > Expanded_genes.gff
-cut -f9 Expanded_genes.gff | cut -d';' -f1 | sed 's/ID=//' > Expanded_gene_names.txt
+
+cut -f1 Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f 7 | sed 's/, /\n/g' | cut -d'_' -f1,2 | awk 'NF' | grep -f - $gff_file | grep -P "\tmRNA\t" > Prosopis_Expanded_genes.gff
+grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' > Prosopis_Expanded_gene_names.txt
 
 while read line;
   do
   a=$(echo $line | cut -d'_' -f1,2 | grep -f - N0.tsv | cut -f1);
   b=$(grep $a Base_family_results.txt | cut -f2);
-  c=$(grep $a Base_branch_probabilities.tab | cut -f5);
-  d=$(grep $a Change_at_p.05_Npal.05.txt | cut -f5);
-  printf "$line\t$a\t$b\t$c\t$d\n";
-done < Expanded_gene_names.txt > Expanded_gene_info.txt
+  c=$(grep $a Base_branch_probabilities.tab | cut -f7);
+  d=$(grep $a Base_branch_probabilities.tab | cut -f6);
+  e=$(grep $a Base_branch_probabilities.tab | cut -f5);
+  f=$(grep $a Base_change.tab | cut -f7);
+  g=$(grep $a Base_change.tab | cut -f6);
+  h=$(grep $a Base_change.tab | cut -f5);
+  printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\t$g\t$h\n";
+done < Prosopis_Expanded_gene_names.txt > Prosopis_Expanded_gene_info.txt
 ```
 ### Enrichment analysis
 ```
-# Append all gene models with GO terms
-cat Npal_longesttranscript.txt | grep -f - 2024-6-02_Npal_rnd3.merged.sorted.blast.interpro.emapper.decorated.gff | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | cut -d';' -f1 | sed 's/ID=//' > Allgene_names.txt
-cat Npal_longesttranscript.txt | grep -f - 2024-6-02_Npal_rnd3.merged.sorted.blast.interpro.emapper.decorated.gff | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' > Allgene_terms.txt
-paste Allgene_names.txt Allgene_terms.txt > Allgene_nameterms.txt # 12,860 genes with GO terms
-awk '$4 > 0' Change_at_p.05_Npal.05.txt | cut -f1 | grep -f - N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt #188/387 genes from 60/94 expanded families with GO terms
+grep -f Npal_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | cut -d';' -f1 | sed 's/ID=//' > Allgene_name.txt
+grep -f Npal_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' | cut -d';' -f1 > Allgene_terms.txt
+paste Allgene_name.txt Allgene_terms.txt > Allgene_nameterms.txt
+cat NpalSigExpanded.txt | cut -f1 | grep -f - N0.tsv | cut -f 7 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt
 
-cat ../3-CAFE/results/Base_branch_probabilities.tab | awk '$4 <= 0.05' | awk '$2 > 0.05' | awk '$3 > 0.05' | awk '$5 > 0.05' | awk '$6 > 0.05' | awk '$7 > 0.05' | awk '$8 > 0.05' | awk '$9 > 0.05' | awk '$10 > 0.05' | cut -f1 | grep -f - Change_at_p.05_Npal.05.txt | awk '$4 > 0' | cut -f1 | grep -f - N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | uniq | grep -f - Allgene_nameterms.txt > Expanded_NpalOnly_geneterms.txt
-#45 OG significant only for Npal, 20 expanding, 25 contracting
-#20 OG expanding with 111 genes, from which 73 had GO terms (from 17/20 orthogroups)
+grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
 
 # In R, make the analysis using fisher exact test and weight01 algorithm with 4-TopGO_analysis.R
-
-############################################### SYNTENY ANALYSIS #######################
+```
+### Synteny Analysis
+```
 ## Pairwise comparisons using MCScanX. In each case will generate a dotplot and depth histogram pdf
 python3 -m jcvi.compara.catalog ortholog --dbtype=prot --cscore=0.9 PCG_Npal PCG_Npal --no_strip_names
 python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Npal.lifted.anchors &> PCG_Npal.histo
