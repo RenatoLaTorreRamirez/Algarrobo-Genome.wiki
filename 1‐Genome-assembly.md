@@ -290,3 +290,6 @@ The assembly was screened for adapters and contaminants from foreign organisms u
 |C:91.1%[S:80.0%,D:11.1%],F:0.8%,M:8.1%,n:5366|
 
 ## Hi-C Scaffolding
+|file             | format | type | num_seqs     | sum_len | min_len     | avg_len    | max_len     | Q1       | Q2      | Q3 | sum_gap        | N50 | N50_num | Q20(%) | Q30(%) | AvgQual | GC(%)|
+|-----------------|--------|------|--------------|---------|-------------|------------|-------------|----------|---------|----|----------------|-----|-----------|--------|--------|---------|------|
+|ppa_v3.asm.fasta | FASTA  | DNA        | 78 | 403,751,145  | 50,543 | 5,176,296.7 | 40,758,994 | 69,068 | 99,705.5 | 253,194       | 0 | 26,166,578       | 7      | 0      | 0       | 0 | 34.25|
