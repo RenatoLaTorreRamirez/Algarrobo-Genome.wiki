@@ -300,7 +300,38 @@ grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' | sort | grep -
 
 # In R, make the analysis using fisher exact test and weight01 algorithm with 4-TopGO_analysis.R
 ```
+**Ontology: BP**  
+'weight01' algorithm with the 'fisher' test  
+2758 GO terms scored: 94 terms with p < 0.01  
+|Annotation data| All Prosopis | Neltuma pallida |
+|---------------|--------------|-----------------|
+|Terms wih p < 0.01| 94| 48|
+|Annotated genes| 11133| 11133|
+|Significant genes| 349| 155|
+|Min. no. of genes annotated to a GO| 10| 10|
+|Nontrivial nodes| 929| 572|
 
+**Ontology: MF**  
+'weight01' algorithm with the 'fisher' test  
+724 GO terms scored: 52 terms with p < 0.01  
+|Annotation data| All Prosopis | Neltuma pallida |
+|---------------|--------------|-----------------|
+|Terms wih p < 0.01| 52| 28|
+|Annotated genes| 9599| 9599|
+|Significant genes| 316| 143|
+|Min. no. of genes annotated to a GO| 10| 10|
+|Nontrivial nodes| 290| 177|
+
+**Ontology: CC**  
+'weight01' algorithm with the 'fisher' test  
+401 GO terms scored: 9 terms with p < 0.01  
+|Annotation data| All Prosopis | Neltuma pallida |
+|---------------|--------------|-----------------|
+|Terms wih p < 0.01| 9| 8|
+|Annotated genes| 10953| 10953|
+|Significant genes| 308| 123
+|Min. no. of genes annotated to a GO| 10| 10|
+|Nontrivial nodes| 136| 96|
 
 ## Synteny Analysis
 ```
