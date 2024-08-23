@@ -121,6 +121,41 @@ raxml-ng --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG3 --threa
 raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --tree pars{10} --bs-trees 100 --threads $threads--seed 1 --outgroup Vitis_vinifera
 orthofinder -t $threads -a $threads -s SCG.raxml.bestTree -f .
 ```
+**Statistics overall:**  
+|------------------|---|
+|Number of species      | 9|
+|Number of genes | 346668|
+|Number of genes in orthogroups | 312730|
+|Number of unassigned genes     | 33938|
+|Percentage of genes in orthogroups     | 90.2|
+|Percentage of unassigned genes | 9.8|
+|Number of orthogroups  | 28037|
+|Number of species-specific orthogroups | 7824|
+|Number of genes in species-specific orthogroups | 39041|
+|Percentage of genes in species-specific orthogroups    | 11.3|
+|Mean orthogroup size   | 11.2|
+|Median orthogroup size | 10.0|
+|G50 (assigned genes)   | 15|
+|G50 (all genes) | 14|
+|O50 (assigned genes)   | 6146|
+|O50 (all genes) | 7339|
+|Number of orthogroups with all species present | 10363|
+|Number of single-copy orthogroups      | 248|
+
+** Statistics per species:**  
+|       | Bauhinia_variegata     | Glycine_max    | Medicago_truncatula    | Neltuma_pallida | Prosopis_alba  | Prosopis_cineraria     | Prunus_persica | Senna_tora     | Vitis_vinifera|
+|-------|------------------------|----------------|------------------------|-----------------|----------------|------------------------|----------------|--------------|---------------|
+|Number of genes | 37677  | 55897  | 50444  | 22455  | 42275  | 30645  | 26873  | 45268  | 35134|
+|Number of genes in orthogroups | 34715  | 49262  | 43964  | 21576  | 41229  | 29798  | 24328  | 36816  | 31042|
+|Number of unassigned genes     | 2962   | 6635   | 6480   | 879    | 1046   | 847    | 2545   | 8452   | 4092|
+|Percentage of genes in orthogroups     | 92.1   | 88.1   | 87.2   | 96.1   | 97.5   | 97.2   | 90.5   | 81.3   | 88.4|
+|Percentage of unassigned genes | 7.9    | 11.9   | 12.8   | 3.9    | 2.5    | 2.8    | 9.5    | 18.7   | 11.6|
+|Number of orthogroups containing species       | 16704  | 17884  | 17940  | 14546  | 16776  | 16274  | 15883  | 16455  | 16888|
+|Percentage of orthogroups containing species   | 59.6   | 63.8   | 64.0   | 51.9   | 59.8   | 58.0   | 56.7   | 58.7   | 60.2|
+|Number of species-specific orthogroups | 571    | 1301   | 1812   | 78     | 390    | 250    | 560    | 1506   | 1356|
+|Number of genes in species-specific orthogroups | 2521   | 4109   | 10676  | 207    | 1867   | 999    | 2477   | 10009  | 6176|
+|Percentage of genes in species-specific orthogroups    | 6.7    | 7.4    | 21.2   | 0.9    | 4.4    | 3.3    | 9.2    | 22.1   | 17.6|
+
 Analyze the results using 3-Orthogroup_analysis.R  
 
 ## Gene family dynamics
