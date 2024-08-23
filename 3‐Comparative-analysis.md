@@ -121,7 +121,8 @@ raxml-ng --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG3 --threa
 raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --tree pars{10} --bs-trees 100 --threads $threads--seed 1 --outgroup Vitis_vinifera
 orthofinder -t $threads -a $threads -s SCG.raxml.bestTree -f .
 ```
-**Statistics overall:**  
+**Statistics overall:** 
+|                  |   | 
 |------------------|---|
 |Number of species      | 9|
 |Number of genes | 346668|
@@ -169,6 +170,43 @@ make_ultrametric.py -r 125 $scg_tree
 cafe5 -c 50 -i $families -t ${scg_tree}.ultrametric.tre
 cafeplotter -i results/ -o cafeplotter_results --ignore_branch_length
 ```
+IDs of nodes: (((Bauhinia_variegata<1>,((Medicago_truncatula<2>,Glycine_max<3>)<14>,(((Neltuma_pallida<4>,Prosopis_alba<5>)<17>,Prosopis_cineraria<6>)<16>,Senna_tora<7>)<15>)<13>)<12>,Prunus_persica<8>)<11>,Vitis_vinifera<9>)<10>  
+|node ID: | 11 | 9 | 12 | 8 | 1 | 13 | 14 | 15 | 2 | 3 | 16 | 7 | 17 | 6 | 4 | 5 |
+|---------|----|---|----|---|---|----|----|----|---|---|----|---|----|---|---|---|
+|Average Expansion:     | -0.0284315 | -0.0555681 | -0.0368765 | -0.296588  | 0.176331 | -0.0144691 |   0.048981 | -0.103761    | -0.0323725 | 0.701216   | 0.0296701 | -0.160511   | -0.0029276 | 0.0184101  | -0.278009 | 0.448204|
+|Expansion:     |34|1982|       409|1061|      4289|12|       1446|135|      1299|9191|     1137|861|      497|1468|      283|5939|
+|Remain:        |17320|10753|   16338|9695|    11133|17475|   15369|15694|   12973|7803|    15806|12752|   16630|14725|   13305|11232|
+|Decrease:      |408|5027|      1015|7006|     2340|275|      947|1933|      3490|768|      819|4149|      635|1569|      4174|591|
+```
+printf "Sp\tOG\tCopies\n"
+for i in $(seq 2 18);
+  do
+  a=$(cut -f $i results/Base_count.tab | head -n1);
+  b=$(cut -f $i results/Base_count.tab | sed '1d' | awk '$1 > 0' | wc -l);
+  c=$(cut -f $i results/Base_count.tab | sed '1d' | awk '{s+=$1}END{print s}');
+  printf "$a\t$b\t$c\n";
+done
+```
+|Sp     | Filtered OGs | Filtered Copies|
+|-------|--------|-------|
+|Bauhinia_variegata<1>  | 15496  | 27682|
+|Medicago_truncatula<2> | 14863  | 24588|
+|Glycine_max<3> | 15333  | 37618|
+|Neltuma_pallida<4>     | 13134  | 17987|
+|Prosopis_alba<5>       | 14774  | 30886|
+|Prosopis_cineraria<6>  | 14716  | 23304|
+|Senna_tora<7>  | 13924  | 19599|
+|Prunus_persica<8>      | 15785  | 19937|
+|Vitis_vinifera<9>      | 17762  | 24723|
+|<10>   | 17762  | 25710|
+|<11>   | 17762  | 25205|
+|<12>   | 16924  | 24550|
+|<13>   | 16660  | 24293|
+|<14>   | 15858  | 25163|
+|<15>   | 15903  | 22450|
+|<16>   | 15433  | 22977|
+|<17>   | 15155  | 22925|
+
 ```
 cafeplotter_output="/path/to/result_summary.tsv"
 # Count changes significant at 0.05
@@ -202,35 +240,7 @@ done < <(cat $cafeplotter_output | sed '1d' | cut -f2 | sort | uniq)
 |15     | 75     | 37     | 38     | 84 | 220 | 1370|
 |16     | 179    | 154    | 25     | 311    | 115    | 1248|
 |17     | 75     | 64     | 11     | 148    | 78     | 1448|
-```
-printf "Sp\tOG\tCopies\n"
-for i in $(seq 2 18);
-  do
-  a=$(cut -f $i results/Base_count.tab | head -n1);
-  b=$(cut -f $i results/Base_count.tab | sed '1d' | awk '$1 > 0' | wc -l);
-  c=$(cut -f $i results/Base_count.tab | sed '1d' | awk '{s+=$1}END{print s}');
-  printf "$a\t$b\t$c\n";
-done
-```
-|Sp     | Filtered OGs | Filtered Copies|
-|-------|--------|-------|
-|Bauhinia_variegata<1>  | 15496  | 27682|
-|Medicago_truncatula<2> | 14863  | 24588|
-|Glycine_max<3> | 15333  | 37618|
-|Neltuma_pallida<4>     | 13134  | 17987|
-|Prosopis_alba<5>       | 14774  | 30886|
-|Prosopis_cineraria<6>  | 14716  | 23304|
-|Senna_tora<7>  | 13924  | 19599|
-|Prunus_persica<8>      | 15785  | 19937|
-|Vitis_vinifera<9>      | 17762  | 24723|
-|<10>   | 17762  | 25710|
-|<11>   | 17762  | 25205|
-|<12>   | 16924  | 24550|
-|<13>   | 16660  | 24293|
-|<14>   | 15858  | 25163|
-|<15>   | 15903  | 22450|
-|<16>   | 15433  | 22977|
-|<17>   | 15155  | 22925|
+
 ```
 cd results
 sed '1d' Base_branch_probabilities.tab | awk '$17 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
@@ -290,6 +300,8 @@ grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' | sort | grep -
 
 # In R, make the analysis using fisher exact test and weight01 algorithm with 4-TopGO_analysis.R
 ```
+
+
 ## Synteny Analysis
 ```
 python3 -m jcvi.compara.catalog ortholog --dbtype=prot --cscore=0.9 PCG_Npal PCG_Npal --no_strip_names
