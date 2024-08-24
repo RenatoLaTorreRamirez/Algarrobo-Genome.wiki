@@ -497,21 +497,33 @@ python3 -m jcvi.graphics.karyotype seqids_Vvin.Npal.Gmax.col.txt layout_Vvin.Npa
 ```
 ### Genome Statistics
 ```
-genestats.sh $gff_file > ${gff_file%gff}stats &
-stats=Algarrobo_rnd3_chr.stats
-# Average gene length
-grep -P "\tgene\t" $stats | awk '{print $3-$2}' | awk '{s+=$0} END {print s/NR}'
-# Average transcript length
-cut -f2 $stats | awk '{s+=$0} END {print s/NR}'
-# Average CDS length
-cut -f8 $stats | awk '{s+=$0} END {print s/NR}'
-# Average number of exons
-cut -f3 $stats | awk '{s+=$0} END {print s/NR}'
-# Average exon length
-awk '$3>0' $stats | awk '{print $4/$3}' | awk '{s+=$0} END {print s/NR}'
-# Average intron length
-awk '$5>0' $stats |  awk '{print $6/$5}' | awk '{s+=$0} END {print s/NR}'
+gff_file="/path/to/gff"
+grep -P "\tmaker\t" $gff_file | grep -P "^Chr" > ${gff_file%.gff}_Chr.gff
+grep -P "\tmaker\t" $gff_file | grep -v -P "^Chr" > ${gff_file%.gff}_scf.gff
+genestats.sh ${gff_file%.gff}_Chr.gff > ${gff_file%.gff}_Chr.stats
+genestats.sh ${gff_file%.gff}_scf.gff > ${gff_file%.gff}_scf.stats
+cat ${gff_file%.gff}_Chr.stats ${gff_file%.gff}_scf.stats > ${gff_file%.gff}_All.stats
+segment="Chr scf All"
+
+printf "Segment\tLength\tGene_number\tTranscript_number\tAvg_transcript_length\tAvg_CDS_length\tAvg_exon_number\tAvg_exon_length\tAvg_intron_length\n"
+for segment in $segment; do
+Length=$(grep -P "\tcontig\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}')
+Gene_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | cut -d'_' -f1,2 | sort | uniq | wc -l)
+Transcript_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | sort | uniq | wc -l)
+Avg_transcript_length=$(cut -f2 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
+Avg_CDS_length=$(cut -f8 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
+Avg_exon_number=$(cut -f3 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
+Avg_exon_length=$(awk '$3>0' ${gff_file%.gff}_${segment}.stats | awk '{print $4/$3}' | awk '{s+=$0} END {print s/NR}')
+Avg_intron_length=$(awk '$5>0' ${gff_file%.gff}_${segment}.stats | awk '{print $6/$5}' | awk '{s+=$0} END {print s/NR}')
+printf "$segment\t$sLength\t$Gene_number\t$Transcript_number\t$Avg_transcript_length\t$Avg_CDS_length\t$Avg_exon_number\t$Avg_exon_length\t$Avg_intron_length\n"; done
+
 ```
+|Segment | Length | Gene_number    | Transcript_number      | Avg_transcript_length | Avg_CDS_length  | Avg_exon_number | Avg_exon_length | Avg_intron_length|
+|--------|--------|----------------|------------------------|-----------------------|-------------------|-----------------|-----------------|------------------|
+|Chr            | 22164  | 24337  | 3916.81 | 1223.69 | 6.14328 | 397.593 | 506.331|
+|scf            | 291    | 320    | 3381   | 1066.87 | 4.98125 | 343.719 | 600.075|
+|All            | 22455  | 24657  | 3909.86 | 1221.65 | 6.1282 | 396.894 | 507.558|
+
 BUSCO of all species
 ```
 busco -i GCF_004799145.1.Nalb.fna -o Nalb_busco -m genome -c 20 --lineage embryophyta_odb10
