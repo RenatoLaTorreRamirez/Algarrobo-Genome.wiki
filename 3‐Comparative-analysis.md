@@ -99,7 +99,7 @@ gff_file="/path/to/gff"
 
 grep ">" $protein_file | cut -d' ' -f1 | sed 's/>//' > NP_transcript.names
 cut -d'_' -f1,2 NP_transcript.names | sort | uniq > NP_genes.names
-grep ">" $protein_files | sed 's/QI:/\t/' | cut -f2 | sed 's/|/\t/g' | paste NP_transcript.names - > NP_QImetrics.txt
+grep ">" $protein_file | sed 's/QI:/\t/' | cut -f2 | sed 's/|/\t/g' | paste NP_transcript.names - > NP_QImetrics.txt
 while read gene; do grep $gene NP_QImetrics.txt | sort -k10,10 -rn | cut -f1 | head -n1 >> NP_longesttranscript.txt; done < NP_genes.names
 seqkit grep -f NP_longesttranscript.txt $protein_file > PCG_${gff_file%gff}pep
 seqkit grep -f NP_longesttranscript.txt $transcript_file > PCG_${gff_file%gff}dna
