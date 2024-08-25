@@ -271,7 +271,7 @@ Get OG and CAFE p values to paste to GFF
 gff_file="/path/to/gff"
 
 cut -f1 Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f 7 | sed 's/, /\n/g' | cut -d'_' -f1,2 | awk 'NF' | grep -f - $gff_file | grep -P "\tmRNA\t" > Prosopis_Expanded_genes.gff
-while read line; do gene=$(echo $line | cut -d' ' -f9 | cut -d';' -f1 | sed 's/ID=//' | cut -d'_' -f1,2); newline=$(grep $gene Prosopis_Expanded_gene_info.txt); echo -e "$newline\t$line" ; done < Prosopis_Expanded_genes.gff > Prosopis_Expanded_genes2.gff
+while read line; do gene=$(echo $line | cut -d' ' -f9 | cut -d';' -f1 | sed 's/ID=//' | cut -d'_' -f1,2); newline=$(grep $gene Prosopis_Expanded_gene_info.txt); echo -e "$newline\t$line" ; done < Prosopis_Expanded_genes.gff > Prosopis_Expanded_genes_merged.gff
 grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' > Prosopis_Expanded_gene_names.txt
 
 while read line;
