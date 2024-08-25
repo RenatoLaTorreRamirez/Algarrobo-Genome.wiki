@@ -505,11 +505,13 @@ genestats.sh ${gff_file%.gff}_scf.gff > ${gff_file%.gff}_scf.stats
 cat ${gff_file%.gff}_Chr.stats ${gff_file%.gff}_scf.stats > ${gff_file%.gff}_All.stats
 segment="Chr scf All"
 
-printf "Segment\tLength\tGene_number\tTranscript_number\tAvg_transcript_length\tAvg_CDS_length\tAvg_exon_number\tAvg_exon_length\tAvg_intron_length\n"
+printf "Segment\tLength\tGene_number\tAvg_Gene_length\tTranscript_number\tAvg_transcript_length\tAvg_CDS_length\tAvg_exon_number\tAvg_exon_length\tAvg_intron_length\n"
 for segment in $segment; do
 if [ "$segment" == "All" ]; then
-Length=$(grep -P "\tcontig\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}'); else
-Length=$(grep -P "\tcontig\t" $gff_file | grep -P "^$segment" - | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}'); fi
+Length=$(grep -P "\tcontig\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}'); 
+Avg_Gene_length=$(grep -P "\tgene\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s/NR}'); else
+Length=$(grep -P "\tcontig\t" $gff_file | grep -P "^$segment" - | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}');
+Avg_Gene_length=$(grep -P "\tgene\t" $gff_file | grep -P "^$segment" | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s/NR}'); fi
 Gene_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | cut -d'_' -f1,2 | sort | uniq | wc -l)
 Transcript_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | sort | uniq | wc -l)
 Avg_transcript_length=$(cut -f2 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
@@ -517,14 +519,14 @@ Avg_CDS_length=$(cut -f8 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {p
 Avg_exon_number=$(cut -f3 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
 Avg_exon_length=$(awk '$3>0' ${gff_file%.gff}_${segment}.stats | awk '{print $4/$3}' | awk '{s+=$0} END {print s/NR}')
 Avg_intron_length=$(awk '$5>0' ${gff_file%.gff}_${segment}.stats | awk '{print $6/$5}' | awk '{s+=$0} END {print s/NR}')
-printf "$segment\t$Length\t$Gene_number\t$Transcript_number\t$Avg_transcript_length\t$Avg_CDS_length\t$Avg_exon_number\t$Avg_exon_length\t$Avg_intron_length\n"; done
+printf "$segment\t$Length\t$Gene_number\t$Avg_Gene_length\t$Transcript_number\t$Avg_transcript_length\t$Avg_CDS_length\t$Avg_exon_number\t$Avg_exon_length\t$Avg_intron_length\n"; done
 
 ```
-|Segment | Length | Gene_number    | Transcript_number      | Avg_transcript_length | Avg_CDS_length  | Avg_exon_number | Avg_exon_length | Avg_intron_length|
+|Segment | Length | Gene_number  | Avg_Gene_length | Transcript_number      | Avg_transcript_length | Avg_CDS_length  | Avg_exon_number | Avg_exon_length | Avg_intron_length|
 |--------|--------|----------------|------------------------|-----------------------|-------------------|-----------------|-----------------|------------------|
-|Chr    | 394713541      | 22164  | 24337  | 3916.81 | 1223.69 | 6.14328 | 397.593 | 506.331|
-|scf    | 9206847 | 291    | 320    | 3381   | 1066.87 | 4.98125 | 343.719 | 600.075|
-|All    | 403920388      | 22455  | 24657  | 3909.86 | 1221.65 | 6.1282 | 396.894 | 507.558|
+|Chr    | 394713541      | 22164 | 3786.37 | 24337  | 3916.81 | 1223.69 | 6.14328 | 397.593 | 506.331|
+|scf    | 9206847 | 291  | 3322.19 | 320   | 3381   | 1066.87 | 4.98125 | 343.719 | 600.075|
+|All    | 403920388      | 22455 | 3780.35 | 24657  | 3909.86 | 1221.65 | 6.1282 | 396.894 | 507.558|
 
 BUSCO of all species
 ```
