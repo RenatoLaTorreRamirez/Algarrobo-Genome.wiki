@@ -275,11 +275,11 @@ while read line;
   do
   a=$(echo $line | cut -d'_' -f1,2 | grep -f - N0.tsv | cut -f1);
   b=$(grep $a Base_family_results.txt | cut -f2);
-  c=$(grep $a Base_branch_probabilities.tab | cut -f7);
-  d=$(grep $a Base_branch_probabilities.tab | cut -f5);
+  c=$(grep $a Base_branch_probabilities.tab | cut -f17);
+  d=$(grep $a Base_branch_probabilities.tab | cut -f18);
   e=$(grep $a Base_branch_probabilities.tab | cut -f6);
-  f=$(grep $a Base_change.tab | cut -f7);
-  g=$(grep $a Base_change.tab | cut -f5);
+  f=$(grep $a Base_change.tab | cut -f17);
+  g=$(grep $a Base_change.tab | cut -f18);
   h=$(grep $a Base_change.tab | cut -f6);
   i=$(grep $a Base_count.tab | cut -f7);
   j=$(grep $a Base_count.tab | cut -f5);
@@ -339,21 +339,21 @@ python3 -m jcvi.compara.catalog ortholog --dbtype=prot --cscore=0.9 PCG_Npal PCG
 python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Npal.lifted.anchors &> PCG_Npal.histo
 ```
 **Genome PCG_Npal depths:**  
-Depth 0: 5,464 of 22,455 (24.3%)  
-Depth 1: 15,769 of 22,455 (70.2%)  
-Depth 2: 1,109 of 22,455 (4.9%)  
-Depth 3: 113 of 22,455 (0.5%)
+Depth 0: 5,418 of 22,409 (24.2%)
+Depth 1: 15,769 of 22,409 (70.4%)
+Depth 2: 1,109 of 22,409 (4.9%)
+Depth 3: 113 of 22,409 (0.5%)
 ```
 python3 -m jcvi.compara.catalog ortholog --dbtype=prot --cscore=0.9 PCG_Npal PCG_Nalb --no_strip_names
 python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Nalb.lifted.anchors &> PCG_Npal_PCG_Nalb.histo
 ```
 **Genome PCG_Npal depths:**  
-Depth 0: 1,893 of 22,455 (8.4%)  
-Depth 1: 14,145 of 22,455 (63.0%)  
-Depth 2: 5,827 of 22,455 (25.9%)  
-Depth 3: 501 of 22,455 (2.2%)  
-Depth 4: 81 of 22,455 (0.4%)  
-Depth 5: 8 of 22,455 (0.0%)  
+Depth 0: 1,847 of 22,409 (8.2%)  
+Depth 1: 14,145 of 22,409 (63.1%)  
+Depth 2: 5,827 of 22,409 (26.0%)  
+Depth 3: 501 of 22,409 (2.2%)  
+Depth 4: 81 of 22,409 (0.4%)  
+Depth 5: 8 of 22,409 (0.0%) 
 **Genome PCG_Nalb depths:**  
 Depth 0: 13,864 of 42,275 (32.8%)  
 Depth 1: 28,132 of 42,275 (66.5%)  
@@ -365,13 +365,13 @@ python3 -m jcvi.compara.catalog ortholog --dbtype=prot --cscore=0.9 PCG_Npal PCG
 python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Pcin.lifted.anchors &> PCG_Npal_PCG_Pcin.histo
 ```
 **Genome PCG_Npal depths:**  
-Depth 0: 342 of 22,455 (1.5%)  
-Depth 1: 19,285 of 22,455 (85.9%)  
-Depth 2: 2,770 of 22,455 (12.3%)  
-Depth 3: 58 of 22,455 (0.3%)  
+Depth 0: 303 of 22,409 (1.4%)  
+Depth 1: 19,278 of 22,409 (86.0%)  
+Depth 2: 2,770 of 22,409 (12.4%)  
+Depth 3: 58 of 22,409 (0.3%)  
 **Genome PCG_Pcin depths:**  
-Depth 0: 4,752 of 30,645 (15.5%)  
-Depth 1: 23,523 of 30,645 (76.8%)  
+Depth 0: 4,781 of 30,645 (15.6%)  
+Depth 1: 23,494 of 30,645 (76.7%)  
 Depth 2: 2,370 of 30,645 (7.7%)  
 **PCG_Npal vs PCG_Pcin syntenic depths**  
 1:2 pattern
@@ -383,18 +383,18 @@ python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Vvin_canonical.li
 python3 -m jcvi.compara.synteny screen --simple PCG_Npal.PCG_Vvin_canonical.anchors PCG_Npal.PCG_Vvin_canonical.anchors.new
 ```
 **Genome PCG_Npal depths:**  
-Depth 0: 3,127 of 22,455 (13.9%)  
-Depth 1: 17,610 of 22,455 (78.4%)  
-Depth 2: 1,648 of 22,455 (7.3%)  
-Depth 3: 67 of 22,455 (0.3%)  
-Depth 4: 3 of 22,455 (0.0%)  
+Depth 0: 3,081 of 22,409 (13.7%)  
+Depth 1: 17,610 of 22,409 (78.6%)  
+Depth 2: 1,648 of 22,409 (7.4%)  
+Depth 3: 67 of 22,409 (0.3%)  
+Depth 4: 3 of 22,409 (0.0%)  
 **Genome PCG_Vvin_canonical depths:**  
 Depth 0: 9,203 of 35,134 (26.2%)  
 Depth 1: 7,396 of 35,134 (21.1%)  
 Depth 2: 17,205 of 35,134 (49.0%)  
 Depth 3: 1,127 of 35,134 (3.2%)  
 Depth 4: 189 of 35,134 (0.5%)  
-Depth 5: 14 of 35,134 (0.0%)  
+Depth 5: 14 of 35,134 (0.0%)   
 **PCG_Npal vs PCG_Vvin_canonical syntenic depths**  
 2:1 pattern
 ```
@@ -403,10 +403,10 @@ python3 -m jcvi.compara.catalog ortholog --dbtype=prot --cscore=0.9 PCG_Npal PCG
 python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Mtru_canonical.lifted.anchors &> PCG_Npal_PCG_Mtru.histo
 ```
 **Genome PCG_Npal depths:**  
-Depth 0: 2,292 of 22,455 (10.2%)  
-Depth 1: 7,174 of 22,455 (31.9%)  
-Depth 2: 12,713 of 22,455 (56.6%)  
-Depth 3: 276 of 22,455 (1.2%)  
+Depth 0: 2,246 of 22,409 (10.0%)  
+Depth 1: 7,174 of 22,409 (32.0%)  
+Depth 2: 12,713 of 22,409 (56.7%)  
+Depth 3: 276 of 22,409 (1.2%)  
 **Genome PCG_Mtru_canonical depths:**  
 Depth 0: 13,303 of 50,444 (26.4%)  
 Depth 1: 13,386 of 50,444 (26.5%)  
@@ -421,15 +421,15 @@ python3 -m jcvi.compara.synteny depth --histogram PCG_Npal.PCG_Gmax_canonical.li
 python3 -m jcvi.compara.synteny screen --simple PCG_Npal.PCG_Gmax_canonical.anchors PCG_Npal.PCG_Gmax_canonical.anchors.new
 ```
 **Genome PCG_Npal depths:**  
-Depth 0: 1,204 of 22,455 (5.4%)  
-Depth 1: 851 of 22,455 (3.8%)  
-Depth 2: 3,558 of 22,455 (15.8%)  
-Depth 3: 3,277 of 22,455 (14.6%)  
-Depth 4: 13,279 of 22,455 (59.1%)  
-Depth 5: 216 of 22,455 (1.0%)  
-Depth 6: 64 of 22,455 (0.3%)  
-Depth 7: 0 of 22,455 (0.0%)  
-Depth 8: 6 of 22,455 (0.0%)  
+Depth 0: 1,158 of 22,409 (5.2%)  
+Depth 1: 851 of 22,409 (3.8%)  
+Depth 2: 3,558 of 22,409 (15.9%)  
+Depth 3: 3,277 of 22,409 (14.6%)  
+Depth 4: 13,279 of 22,409 (59.3%)  
+Depth 5: 216 of 22,409 (1.0%)  
+Depth 6: 64 of 22,409 (0.3%)  
+Depth 7: 0 of 22,409 (0.0%)  
+Depth 8: 6 of 22,409 (0.0%)  
 **Genome PCG_Gmax_canonical depths:**  
 Depth 0: 5,177 of 55,897 (9.3%)  
 Depth 1: 10,771 of 55,897 (19.3%)  
@@ -500,8 +500,8 @@ python3 -m jcvi.graphics.karyotype seqids_Vvin.Npal.Gmax.col.txt layout_Vvin.Npa
 gff_file="/path/to/gff"
 grep -P "\tmaker\t" $gff_file | grep -P "^Chr" > ${gff_file%.gff}_Chr.gff
 grep -P "\tmaker\t" $gff_file | grep -v -P "^Chr" > ${gff_file%.gff}_scf.gff
-genestats.sh ${gff_file%.gff}_Chr.gff > ${gff_file%.gff}_Chr.stats
-genestats.sh ${gff_file%.gff}_scf.gff > ${gff_file%.gff}_scf.stats
+genestats.pl ${gff_file%.gff}_Chr.gff > ${gff_file%.gff}_Chr.stats
+genestats.pl ${gff_file%.gff}_scf.gff > ${gff_file%.gff}_scf.stats
 cat ${gff_file%.gff}_Chr.stats ${gff_file%.gff}_scf.stats > ${gff_file%.gff}_All.stats
 segment="Chr scf All"
 
