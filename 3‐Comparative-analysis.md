@@ -188,24 +188,23 @@ done
 ```
 |Sp     | Filtered OGs | Filtered Copies|
 |-------|--------|-------|
-|Bauhinia_variegata<1>  | 15496  | 27682|
-|Medicago_truncatula<2> | 14863  | 24588|
-|Glycine_max<3> | 15333  | 37618|
-|Neltuma_pallida<4>     | 13134  | 17987|
-|Prosopis_alba<5>       | 14774  | 30886|
-|Prosopis_cineraria<6>  | 14716  | 23304|
-|Senna_tora<7>  | 13924  | 19599|
-|Prunus_persica<8>      | 15785  | 19937|
-|Vitis_vinifera<9>      | 17762  | 24723|
-|<10>   | 17762  | 25710|
-|<11>   | 17762  | 25205|
-|<12>   | 16924  | 24550|
-|<13>   | 16660  | 24293|
-|<14>   | 15858  | 25163|
-|<15>   | 15903  | 22450|
-|<16>   | 15433  | 22977|
-|<17>   | 15155  | 22925|
-
+|Bauhinia_variegata<1>|15490|27652|
+|Medicago_truncatula<2>|14855|24568|
+|Glycine_max<3>|15343|37624|
+|Neltuma_alba<4>|14779|30863|
+|Neltuma_pallida<5>|13126|17961|
+|Prosopis_cineraria<6>|14715|23278|
+|Senna_tora<7>|13925|19564|
+|Prunus_persica<8>|15783|19926|
+|Vitis_vinifera<9>|17759|24697|
+|<10>|17759|25683|
+|<11>|17759|25183|
+|<12>|16927|24531|
+|<13>|16661|24271|
+|<14>|15858|25146|
+|<15>|15905|22423|
+|<16>|15436|22950|
+|<17>|15156|22907|
 ```
 cafeplotter_output="/path/to/result_summary.tsv"
 # Count changes significant at 0.05
@@ -220,22 +219,22 @@ done < <(cat $cafeplotter_output | sed '1d' | cut -f2 | sort | uniq)
 ```
 |Sp     | Sig   | SigExp | SigCon |
 |-------|-------|--------|--------|
-|Bauhinia_variegata     | 165    | 129    | 36     |
-|Glycine_max    | 466    | 406    | 60 |
-|Medicago_truncatula    | 304    | 215    | 89     |
-|Neltuma_pallida | 1050   | 87     | 963    |
-|Prosopis_alba  | 1257   | 1137   | 120    |
-|Prosopis_cineraria     | 131    | 108    | 23     |
-|Prunus_persica | 68     | 51     | 17 |
-|Senna_tora     | 281    | 79     | 202    |
-|Vitis_vinifera | 73     | 66     | 7 |
-|11     | 29     | 1      | 28     |
-|12     | 32     | 13     | 19     |
-|13     | 5      | 3      | 2      |
-|14     | 185    | 163    | 22     |
-|15     | 75     | 37     | 38     |
-|16     | 179    | 154    | 25     |
-|17     | 75     | 64     | 11     |
+|Bauhinia_variegata|186|130|56|
+|Glycine_max|480|420|60|
+|Medicago_truncatula|308|219|89|
+|Neltuma_alba|1269|1154|115|
+|Neltuma_pallida|1065|83|982|
+|Prosopis_cineraria|132|109|23|
+|Prunus_persica|69|51|18|
+|Senna_tora|278|79|199|
+|Vitis_vinifera|72|65|7|
+|11|30|1|29|
+|12|31|13|18|
+|13|6|3|3|
+|14|178|160|18|
+|15|77|37|40|
+|16|182|156|26|
+|17|75|65|10|
 
 ```
 cd results
@@ -243,25 +242,25 @@ sed '1d' Base_branch_probabilities.tab | awk '$17 <= 0.05' | cut -f1 | grep -f -
 sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
 sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
 sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 >= 0' | cut -f1 > NpalSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 >= 0' | cut -f1 > NalbSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 >= 0' | cut -f1 > NpalSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
 sed '1d' Base_branch_probabilities.tab | awk '$7 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$7 >= 0' | cut -f1 > PcinSigExpanded.txt
 cat 16Sig17noSigNpalnoSigExpanded.txt 17SigNpalnoSigExpanded.txt NpalSigExpanded.txt | sort | uniq > Prosopis_Expanded.txt
 
-for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | cut -f1,$i | grep -Pv "\t$" > N0_${species}.txt; number=$(wc -l N0_${species}.txt | cut -d' ' -f1); printf "$species\t$number\n"; done
+for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | cut -f1,$i | grep -Pv "\t$" > N0_${species}.txt; number=$(wc -l N0_${species}.txt | cut -d' ' -f1); copies=$(cut -f2 N0_${species}.txt | sed 's/, /\n/g' | sort | uniq | wc -l); printf "$species\t$number\t$copies\n"; done
 ```
 |Species  | OGs| Copies|
 |---------|----|-------|
-|Bauhinia_variegata     | 18095  | 34682|
-|Glycine_max    | 19157  | 49239|
-|Medicago_truncatula    | 19130  | 43912|
-|Neltuma_pallida | 15396  | 21563|
-|Prosopis_alba  | 17972  | 41219|
-|Prosopis_cineraria     | 17426  | 29783|
-|Prunus_persica | 17384  | 24275|
-|Senna_tora     | 17454  | 36781|
-|Vitis_vinifera | 19150  | 31000|
+|Bauhinia_variegata|18095|34684|
+|Glycine_max|19171|49245|
+|Medicago_truncatula|19126|43916|
+|Neltuma_alba|17981|41222|
+|Neltuma_pallida|15380|21521|
+|Prosopis_cineraria|17428|29782|
+|Prunus_persica|17385|24267|
+|Senna_tora|17458|36773|
+|Vitis_vinifera|19147|30995|
 ```
 cat N0_Bauhinia_variegata.txt N0_Glycine_max.txt N0_Medicago_truncatula.txt N0_Prunus_persica.txt N0_Senna_tora.txt N0_Vitis_vinifera.txt | cut -f1 | sort | uniq | grep -v -f - N0_Neltuma_pallida.txt > N0_OtherAbsNpalPres.txt
 ```
@@ -269,66 +268,70 @@ Get OG and CAFE p values to paste to GFF
 ```
 gff_file="/path/to/gff"
 
-cut -f1 Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f 7 | sed 's/, /\n/g' | cut -d'_' -f1,2 | awk 'NF' | grep -f - $gff_file | grep -P "\tmRNA\t" > Prosopis_Expanded_genes.gff
-while read line; do gene=$(echo $line | cut -d' ' -f9 | cut -d';' -f1 | sed 's/ID=//' | cut -d'_' -f1,2); newline=$(grep $gene Prosopis_Expanded_gene_info.txt); echo -e "$newline\t$line" ; done < Prosopis_Expanded_genes.gff > Prosopis_Expanded_genes_merged.gff
-grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' > Prosopis_Expanded_gene_names.txt
+cut -f1 Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f 8 | sed 's/, /\n/g' | cut -d'_' -f1,2 | awk 'NF' | grep -f - $gff_file | grep -P "\tmRNA\t" > Prosopis_Expanded_genes.gff
+grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | awk 'NF' > Prosopis_Expanded_gene_names.txt
 
 while read line;
   do
   a=$(echo $line | cut -d'_' -f1,2 | grep -f - N0.tsv | cut -f1);
   b=$(grep $a Base_family_results.txt | cut -f2);
   c=$(grep $a Base_branch_probabilities.tab | cut -f7);
-  d=$(grep $a Base_branch_probabilities.tab | cut -f6);
-  e=$(grep $a Base_branch_probabilities.tab | cut -f5);
+  d=$(grep $a Base_branch_probabilities.tab | cut -f5);
+  e=$(grep $a Base_branch_probabilities.tab | cut -f6);
   f=$(grep $a Base_change.tab | cut -f7);
-  g=$(grep $a Base_change.tab | cut -f6);
-  h=$(grep $a Base_change.tab | cut -f5);
-  printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\t$g\t$h\n";
+  g=$(grep $a Base_change.tab | cut -f5);
+  h=$(grep $a Base_change.tab | cut -f6);
+  i=$(grep $a Base_count.tab | cut -f7);
+  j=$(grep $a Base_count.tab | cut -f5);
+  k=$(grep $a Base_count.tab | cut -f6);
+  printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\t$g\t$h\t$i\t$j\t$k\n";
 done < Prosopis_Expanded_gene_names.txt > Prosopis_Expanded_gene_info.txt
+
+while read line; do gene=$(echo $line | cut -d' ' -f9 | cut -d';' -f1 | sed 's/ID=//' | cut -d'_' -f1,2); newline=$(grep $gene Prosopis_Expanded_gene_info.txt); echo -e "$newline\t$line" ; done < Prosopis_Expanded_genes.gff > Prosopis_Expanded_genes_merged.gff
 ```
 ## Enrichment analysis
 ```
-grep -f Npal_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | cut -d';' -f1 | sed 's/ID=//' > Allgene_name.txt
-grep -f Npal_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' | cut -d';' -f1 > Allgene_terms.txt
+grep -f NP_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | cut -d';' -f1 | sed 's/ID=//' > Allgene_name.txt
+grep -f NP_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' | cut -d';' -f1 > Allgene_terms.txt
 paste Allgene_name.txt Allgene_terms.txt > Allgene_nameterms.txt
-cat NpalSigExpanded.txt | cut -f1 | grep -f - N0.tsv | cut -f 7 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt
+cat NpalSigExpanded.txt | cut -f1 | grep -f - N0.tsv | cut -f 8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt
 
-grep -f Prosopis_Expanded.txt N0.tsv | cut -f7 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
+grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | awk 'NF' | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
 
 # In R, make the analysis using fisher exact test and weight01 algorithm with 4-TopGO_analysis.R
 ```
 **Ontology: BP**  
 'weight01' algorithm with the 'fisher' test  
-2758 GO terms scored: 94 terms with p < 0.01  
+2758 GO terms scored
 |Annotation data| All Prosopis | Neltuma pallida |
 |---------------|--------------|-----------------|
-|Terms wih p < 0.01| 94| 48|
-|Annotated genes| 11133| 11133|
-|Significant genes| 349| 155|
-|Min. no. of genes annotated to a GO| 10| 10|
-|Nontrivial nodes| 929| 572|
+|Terms wih p < 0.01|94|45|
+|Annotated genes|11133|11133|
+|Significant genes|349|155|
+|Min. no. of genes annotated to a GO|10|10|
+|Nontrivial nodes|929|584|
 
 **Ontology: MF**  
 'weight01' algorithm with the 'fisher' test  
-724 GO terms scored: 52 terms with p < 0.01  
+724 GO terms scored
 |Annotation data| All Prosopis | Neltuma pallida |
 |---------------|--------------|-----------------|
-|Terms wih p < 0.01| 52| 28|
+|Terms wih p < 0.01| 52| 27|
 |Annotated genes| 9599| 9599|
-|Significant genes| 316| 143|
+|Significant genes| 316| 142|
 |Min. no. of genes annotated to a GO| 10| 10|
-|Nontrivial nodes| 290| 177|
+|Nontrivial nodes| 290| 187|
 
 **Ontology: CC**  
 'weight01' algorithm with the 'fisher' test  
-401 GO terms scored: 9 terms with p < 0.01  
+401 GO terms scored 
 |Annotation data| All Prosopis | Neltuma pallida |
 |---------------|--------------|-----------------|
-|Terms wih p < 0.01| 9| 8|
+|Terms wih p < 0.01| 9| 7|
 |Annotated genes| 10953| 10953|
-|Significant genes| 308| 123
+|Significant genes| 308| 123|
 |Min. no. of genes annotated to a GO| 10| 10|
-|Nontrivial nodes| 136| 96|
+|Nontrivial nodes| 136| 103|
 
 ## Synteny Analysis
 ```
