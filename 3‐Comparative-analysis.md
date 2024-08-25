@@ -100,7 +100,7 @@ gff_file="/path/to/gff"
 grep ">" $protein_file | cut -d' ' -f1 | sed 's/>//' > NP_transcript.names
 cut -d'_' -f1,2 NP_transcript.names | sort | uniq > NP_genes.names
 grep ">" $protein_file | sed 's/QI:/\t/' | cut -f2 | sed 's/|/\t/g' | paste NP_transcript.names - > NP_QImetrics.txt
-while read gene; do grep $gene NP_QImetrics.txt | sort -k10,10 -rn | cut -f1 | head -n1 >> NP_longesttranscript.txt; done < NP_genes.names
+while read gene; do grep $gene NP_QImetrics.txt | sort -k10,10 -rn | cut -f1 | head -n1 >> NP_longesttranscript.txt; echo $gene; done < NP_genes.names
 seqkit grep -f NP_longesttranscript.txt $protein_file > PCG_${gff_file%gff}pep
 seqkit grep -f NP_longesttranscript.txt $transcript_file > PCG_${gff_file%gff}dna
 grep -f NP_longesttranscript.txt $gff_file > PCG_$gff_file
@@ -110,52 +110,51 @@ python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_$gff_file -o PCG_
 ## Family gene inference
 ```
 threads=30
-orthofinder -t $threads -a $threads -f .
-for SCgene in *.fa; do mafft --quiet SCgene > ${SCgene%.fa}.aligned.fa; done
+orthofinder -t $threads -a $threads -f .ls
+for SCgene in *.fa; do mafft --quiet $SCgene > ${SCgene%.fa}.aligned.fa; done
 for SCgene in *.aligned.fa; do seqkit fx2tab $SCgene | cut -f2 > ${SCgene%.fa}.seq.tab; done
 seqkit fx2tab  `ls | head -n1` | cut -f1 > zHeaders.txt
 paste *.seq.tab | sed 's/\t//g' | paste zHeaders.txt - | seqkit tab2fx > SCgenes.merged.fa
 trimal -in SCgenes.merged.fa -out SCgenes.merged.trimed.fa -automated1
 modeltest-ng -p 30 -d aa -i SCgenes.merged.trimed.fa -t ml
-raxml-ng --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG3 --threads 30 --seed 1 --outgroup Vitis_vinifera
-raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --tree pars{10} --bs-trees 100 --threads $threads--seed 1 --outgroup Vitis_vinifera
+raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --threads 30 --seed 1 --tree pars{10} --bs-trees 100 --outgroup Vitis_vinifera
 orthofinder -t $threads -a $threads -s SCG.raxml.bestTree -f .
 ```
 **Statistics overall:** 
 |                  |   | 
 |------------------|---|
 |Number of species      | 9|
-|Number of genes | 346668|
-|Number of genes in orthogroups | 312730|
-|Number of unassigned genes     | 33938|
+|Number of genes | 346622|
+|Number of genes in orthogroups | 312688|
+|Number of unassigned genes     | 33934|
 |Percentage of genes in orthogroups     | 90.2|
 |Percentage of unassigned genes | 9.8|
-|Number of orthogroups  | 28037|
-|Number of species-specific orthogroups | 7824|
-|Number of genes in species-specific orthogroups | 39041|
+|Number of orthogroups  | 28031|
+|Number of species-specific orthogroups | 7819|
+|Number of genes in species-specific orthogroups | 39020|
 |Percentage of genes in species-specific orthogroups    | 11.3|
 |Mean orthogroup size   | 11.2|
 |Median orthogroup size | 10.0|
 |G50 (assigned genes)   | 15|
 |G50 (all genes) | 14|
-|O50 (assigned genes)   | 6146|
-|O50 (all genes) | 7339|
-|Number of orthogroups with all species present | 10363|
-|Number of single-copy orthogroups      | 248|
+|O50 (assigned genes)   | 6144|
+|O50 (all genes) | 7337|
+|Number of orthogroups with all species present | 10362|
+|Number of single-copy orthogroups      | 247|
 
 ** Statistics per species:**  
-|       | Bauhinia_variegata     | Glycine_max    | Medicago_truncatula    | Neltuma_pallida | Prosopis_alba  | Prosopis_cineraria     | Prunus_persica | Senna_tora     | Vitis_vinifera|
+|       |Bauhinia_variegata|Glycine_max|Medicago_truncatula|Neltuma_alba|Neltuma_pallida|Prosopis_cineraria|Prunus_persica|Senna_tora|Vitis_vinifera|
 |-------|------------------------|----------------|------------------------|-----------------|----------------|------------------------|----------------|--------------|---------------|
-|Number of genes | 37677  | 55897  | 50444  | 22455  | 42275  | 30645  | 26873  | 45268  | 35134|
-|Number of genes in orthogroups | 34715  | 49262  | 43964  | 21576  | 41229  | 29798  | 24328  | 36816  | 31042|
-|Number of unassigned genes     | 2962   | 6635   | 6480   | 879    | 1046   | 847    | 2545   | 8452   | 4092|
-|Percentage of genes in orthogroups     | 92.1   | 88.1   | 87.2   | 96.1   | 97.5   | 97.2   | 90.5   | 81.3   | 88.4|
-|Percentage of unassigned genes | 7.9    | 11.9   | 12.8   | 3.9    | 2.5    | 2.8    | 9.5    | 18.7   | 11.6|
-|Number of orthogroups containing species       | 16704  | 17884  | 17940  | 14546  | 16776  | 16274  | 15883  | 16455  | 16888|
-|Percentage of orthogroups containing species   | 59.6   | 63.8   | 64.0   | 51.9   | 59.8   | 58.0   | 56.7   | 58.7   | 60.2|
-|Number of species-specific orthogroups | 571    | 1301   | 1812   | 78     | 390    | 250    | 560    | 1506   | 1356|
-|Number of genes in species-specific orthogroups | 2521   | 4109   | 10676  | 207    | 1867   | 999    | 2477   | 10009  | 6176|
-|Percentage of genes in species-specific orthogroups    | 6.7    | 7.4    | 21.2   | 0.9    | 4.4    | 3.3    | 9.2    | 22.1   | 17.6|
+|Number of genes|37677|55897|50444|42275|22409|30645|26873|45268|35134|
+|Number of genes in orthogroups|34715|49267|43961|41229|21534|29797|24328|36816|31041|
+|Number of unassigned genes|2962|6630|6483|1046|875|848|2545|8452|4093|
+|Percentage of genes in orthogroups|92.1|88.1|87.1|97.5|96.1|97.2|90.5|81.3|88.4|
+|Percentage of unassigned genes|7.9|11.9|12.9|2.5|3.9|2.8|9.5|18.7|11.6|
+|Number of orthogroups containing species|16704|17884|17940|16776|14532|16271|15883|16453|16887|
+|Percentage of orthogroups containing species|59.6|63.8|64.0|59.8|51.8|58.0|56.7|58.7|60.2|
+|Number of species-specific orthogroups|571|1301|1813|390|73|250|560|1506|1355|
+|Number of genes in species-specific orthogroups|2521|4109|10678|1867|188|999|2477|10009|6172|
+|Percentage of genes in species-specific orthogroups|6.7|7.4|21.2|4.4|0.8|3.3|9.2|22.1|17.6|
 
 Analyze the results using 3-Orthogroup_analysis.R  
 
