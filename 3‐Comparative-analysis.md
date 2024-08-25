@@ -216,30 +216,27 @@ while read line;
   a=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l); \
   b=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l); \
   c=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l); \
-  d=$(cat $cafeplotter_output| awk -v sp=$line '$2 == sp' | awk '$4 > 0' | wc -l); \
-  e=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$4 < 0' | wc -l); \
-  f=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$4 == 0' | wc -l); \
-  printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\n"; \
+  printf "$line\t$a\t$b\t$c\n"; \
 done < <(cat $cafeplotter_output | sed '1d' | cut -f2 | sort | uniq)
 ```
-|Sp     | Sig   | SigExp | SigCon | Exp    | Cont   | NoChange|
-|-------|-------|--------|--------|--------|--------|--------|
-|Bauhinia_variegata     | 165    | 129    | 36     | 394    | 516    | 764|
-|Glycine_max    | 466    | 406    | 60 | 791 | 242    | 641|
-|Medicago_truncatula    | 304    | 215    | 89     | 377    | 538    | 759|
-|Neltuma_pallida | 1050   | 87     | 963    | 89     | 1074   | 511|
-|Prosopis_alba  | 1257   | 1137   | 120    | 1146   | 131    | 397|
-|Prosopis_cineraria     | 131    | 108    | 23     | 297    | 390    | 987|
-|Prunus_persica | 68     | 51     | 17 | 161 | 1120   | 393|
-|Senna_tora     | 281    | 79     | 202    | 170    | 847    | 657|
-|Vitis_vinifera | 73     | 66     | 7 | 273 | 782    | 619|
-|11     | 29     | 1      | 28     | 34 | 105 | 1535|
-|12     | 32     | 13     | 19     | 247    | 79     | 1348|
-|13     | 5      | 3      | 2      | 12 | 9   | 1653|
-|14     | 185    | 163    | 22     | 346    | 213    | 1115|
-|15     | 75     | 37     | 38     | 84 | 220 | 1370|
-|16     | 179    | 154    | 25     | 311    | 115    | 1248|
-|17     | 75     | 64     | 11     | 148    | 78     | 1448|
+|Sp     | Sig   | SigExp | SigCon |
+|-------|-------|--------|--------|
+|Bauhinia_variegata     | 165    | 129    | 36     |
+|Glycine_max    | 466    | 406    | 60 |
+|Medicago_truncatula    | 304    | 215    | 89     |
+|Neltuma_pallida | 1050   | 87     | 963    |
+|Prosopis_alba  | 1257   | 1137   | 120    |
+|Prosopis_cineraria     | 131    | 108    | 23     |
+|Prunus_persica | 68     | 51     | 17 |
+|Senna_tora     | 281    | 79     | 202    |
+|Vitis_vinifera | 73     | 66     | 7 |
+|11     | 29     | 1      | 28     |
+|12     | 32     | 13     | 19     |
+|13     | 5      | 3      | 2      |
+|14     | 185    | 163    | 22     |
+|15     | 75     | 37     | 38     |
+|16     | 179    | 154    | 25     |
+|17     | 75     | 64     | 11     |
 
 ```
 cd results
