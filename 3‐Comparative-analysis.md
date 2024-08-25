@@ -295,7 +295,7 @@ grep -f NP_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep
 grep -f NP_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' | cut -d';' -f1 > Allgene_terms.txt
 paste Allgene_name.txt Allgene_terms.txt > Allgene_nameterms.txt
 cat NpalSigExpanded.txt | cut -f1 | grep -f - N0.tsv | cut -f 8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt
-
+cat Npal_Only.txt | grep -f - N0.tsv  | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Npal_Only_Expanded_geneterms.txt #Got list of sig expanded families only for Npal based on manual comparisons (venn diagram)
 grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | awk 'NF' | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
 
 # In R, make the analysis using fisher exact test and weight01 algorithm with 4-TopGO_analysis.R
