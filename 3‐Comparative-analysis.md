@@ -353,7 +353,7 @@ Depth 1: 14,145 of 22,409 (63.1%)
 Depth 2: 5,827 of 22,409 (26.0%)  
 Depth 3: 501 of 22,409 (2.2%)  
 Depth 4: 81 of 22,409 (0.4%)  
-Depth 5: 8 of 22,409 (0.0%) 
+Depth 5: 8 of 22,409 (0.0%)  
 **Genome PCG_Nalb depths:**  
 Depth 0: 13,864 of 42,275 (32.8%)  
 Depth 1: 28,132 of 42,275 (66.5%)  
