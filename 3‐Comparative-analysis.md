@@ -303,35 +303,35 @@ grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | awk 'N
 **Ontology: BP**  
 'weight01' algorithm with the 'fisher' test  
 2758 GO terms scored
-|Annotation data| All Prosopis | Neltuma pallida |
-|---------------|--------------|-----------------|
-|Terms wih p < 0.01|94|45|
-|Annotated genes|11133|11133|
-|Significant genes|349|155|
-|Min. no. of genes annotated to a GO|10|10|
-|Nontrivial nodes|929|584|
+|Annotation data| All Prosopis | Neltuma pallida | Neltuma pallida Only|
+|---------------|--------------|-----------------|---------------------|
+|Terms wih p < 0.01|94|45|44|
+|Annotated genes|11133|11133|11133|
+|Significant genes|349|155|105|
+|Min. no. of genes annotated to a GO|10|10|10|
+|Nontrivial nodes|929|584|454|
 
 **Ontology: MF**  
 'weight01' algorithm with the 'fisher' test  
 724 GO terms scored
-|Annotation data| All Prosopis | Neltuma pallida |
-|---------------|--------------|-----------------|
-|Terms wih p < 0.01| 52| 27|
-|Annotated genes| 9599| 9599|
-|Significant genes| 316| 142|
-|Min. no. of genes annotated to a GO| 10| 10|
-|Nontrivial nodes| 290| 187|
+|Annotation data| All Prosopis | Neltuma pallida | Neltuma pallida Only|
+|---------------|--------------|-----------------|---------------------|
+|Terms wih p < 0.01| 52| 27| 23|
+|Annotated genes| 9599| 9599| 9599|
+|Significant genes| 316| 142| 93|
+|Min. no. of genes annotated to a GO| 10| 10| 10|
+|Nontrivial nodes| 290| 187| 142|
 
 **Ontology: CC**  
 'weight01' algorithm with the 'fisher' test  
 401 GO terms scored 
-|Annotation data| All Prosopis | Neltuma pallida |
-|---------------|--------------|-----------------|
-|Terms wih p < 0.01| 9| 7|
-|Annotated genes| 10953| 10953|
-|Significant genes| 308| 123|
-|Min. no. of genes annotated to a GO| 10| 10|
-|Nontrivial nodes| 136| 103|
+|Annotation data| All Prosopis | Neltuma pallida | Neltuma pallida Only|
+|---------------|--------------|-----------------|---------------------|
+|Terms wih p < 0.01| 9| 7| 7|
+|Annotated genes| 10953| 10953| 10953|
+|Significant genes| 308| 123| 78|
+|Min. no. of genes annotated to a GO| 10| 10| 10|
+|Nontrivial nodes| 136| 103| 76|
 
 ## Synteny Analysis
 ```
