@@ -25,6 +25,7 @@ cat RepeatsTotal.prefix.fa | seqkit fx2tab | grep "Unknown" | seqkit tab2fx > Re
 |RepeatsTotal.prefix.fa    |FASTA   |DNA      |2,807  |4,878,273       |36  |1,737.9   |13,146|
 |RepeatsKnown.prefix.fa    |FASTA   |DNA      |1,444  |3,768,436       |39  |2,609.7   |13,146|
 |RepeatsUnknown.prefix.fa  |FASTA   |DNA      |1,363  |1,109,837       |36    |814.3   |11,442|
+
 Five most abundant repeat types
 |Number| Type|
 |------|-----|
@@ -45,33 +46,105 @@ unknown_library="/path/to/unknown_repeats"
 mkdir -p ${output_dir}/01_simple_out ${output_dir}/02_viridiplantae_out ${output_dir}/03_known_out ${output_dir}/04_unknown_out ${output_dir}/05_full_out ${output_dir}/logs
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/01_simple_out -noint -xsmall $assembly 2>&1 | tee ${output_dir}/logs/01_simplemask.log
 ```
-|Description |Value|
-|------------|-----|
-|total length  | 403920388 bp  (403847788 bp excl N/X-runs)|
-|GC level      |    34.27 %|
-|bases masked  |   9518266 bp ( 2.36 %)
-
 |Type          | Number of elments | Length occupied | Percentage of sequence|
 |--------------|-------------------|-----------------|-----------------------|
-|Simple repeats|  167011      |7417610 bp|    1.84 %|
-|Low complexity|   40628      |2100656 bp|    0.52 %|
-
+|Simple repeats:|  167011      |7417610 bp|    1.84 %|
+|Low complexity:|   40628      |2100656 bp|    0.52 %|
 ```
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/02_viridiplantae_out -nolow -species viridiplantae ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/02_viridiplantaemask.log
+```
+|Type          | Number of elments | Length occupied | Percentage of sequence|
+|--------------|-------------------|-----------------|-----------------------|
+|Retroelements       | 53454    | 28879797 bp|    7.15 %|
+|   SINEs:           |   254    |    24558 bp|    0.01 %|
+|   Penelope:        |   388    |    25455 bp|    0.01 %|
+|   LINEs:           |  6624    |  2873838 bp|    0.71 %|
+|     RTE/Bov-B      |  1884    |  1114001 bp|    0.28 %|
+|     L1/CIN4        |  4724    |  1759167 bp|    0.44 %|
+|   LTR elements:    | 46576    | 25981401 bp|    6.43 %|
+|     Ty1/Copia      | 16087    | 12455534 bp|    3.08 %|
+|     Gypsy/DIRS1    | 29284    | 13085469 bp|    3.24 %|
+|DNA transposons     | 31579    |  7102580 bp|    1.76 %|
+|   hobo-Activator   |  5568    |  1075524 bp|    0.27 %|
+|   Tc1-IS630-Pogo   |   679    |    50405 bp|    0.01 %|
+|   MULE-MuDR        |  8595    |  1149465 bp|    0.28 %|
+|   Tourist/Harbinger|  3201    |   835845 bp|    0.21 %|
+|Rolling-circles     |  5017    |  1008258 bp|    0.25 %|
+|Unclassified:       |   247    |    35860 bp|    0.01 %|
+|Total interspersed repeats:|   | 36043692 bp|    8.92 %|
+|Small RNA:          |   745    |   116254 bp|    0.03 %|
+|Satellites:         |   414    |   128591 bp|    0.03 %|
+```
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/03_known_out -nolow -lib $known_library ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/03_knownmask.log
+```
+|Type          | Number of elments | Length occupied | Percentage of sequence|
+|--------------|-------------------|-----------------|-----------------------|
+|Retroelements      | 209649   | 106138982 bp|   26.28 %|
+|   SINEs:          |   2444   |    308097 bp|    0.08 %|
+|   LINEs:          |   7396   |   3469396 bp|    0.86 %|
+|     L2/CR1/Rex    |    174   |     59649 bp|    0.01 %|
+|     R2/R4/NeSL    |     52   |     42146 bp|    0.01 %|
+|     RTE/Bov-B     |    927   |    136191 bp|    0.03 %|
+|     L1/CIN4       |   6109   |   3191339 bp|    0.79 %|
+|   LTR elements:   | 199809   | 102361489 bp|   25.34 %|
+|     BEL/Pao       |    245   |    122700 bp|    0.03 %|
+|     Ty1/Copia     |  58123   |  19284861 bp|    4.77 %|
+|     Gypsy/DIRS1   |  56358   |  50452698 bp|   12.49 %|
+|DNA transposons    |  39789   |  16208558 bp|    4.01 %|
+|   hobo-Activator  |  12354   |   6231279 bp|    1.54 %|
+|   Tc1-IS630-Pogo  |   1492   |    211776 bp|    0.05 %|
+|   MULE-MuDR       |   7386   |   3268712 bp|    0.81 %|
+|   Tourist/Harbinger|  4995   |   1267144 bp|    0.31 %|
+|Rolling-circles     |  4286   |   1868879 bp|    0.46 %|
+|Total interspersed repeats:|  | 122347540 bp|   30.29 %|
+|Small RNA:          |  2389   |    273413 bp|    0.07 %|
+|Simple repeats:     |     5   |       179 bp|    0.00 %|
+```
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/04_unknown_out -nolow -lib $unknown_library ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/04_unknownmask.log
-
+```
+|Type          | Number of elments | Length occupied | Percentage of sequence|
+|--------------|-------------------|-----------------|-----------------------|
+|Unclassified:|       234369     |46230614 bp|   11.45 %|
+|Total interspersed repeats:|    |46230614 bp|   11.45 %|
+```
 cat ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.cat.gz ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.cat.gz ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.cat.gz ${output_dir}/04_unknown_out/${assembly%.fasta}.unknown_mask.cat.gz > ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.cat.gz
 
+ProcessRepeats -a -species viridiplantae ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.cat.gz 2>&1 | tee ${output_dir}/logs/05_fullmask.log
+```
+|Type          | Number of elments | Length occupied | Percentage of sequence|
+|--------------|-------------------|-----------------|-----------------------|
+|Retroelements      | 250781  |  128890664 bp|   31.91 %|
+|   SINEs:          |   2703  |     330762 bp|    0.08 %|
+|   Penelope:       |    135  |       7533 bp|    0.00 %|
+|   LINEs:          |  13314  |    6005228 bp|    1.49 %|
+|     L2/CR1/Rex    |    176  |      57712 bp|    0.01 %|
+|     R1/LOA/Jockey |     56  |       6854 bp|    0.00 %|
+|     R2/R4/NeSL    |     53  |      41219 bp|    0.01 %|
+|     RTE/Bov-B     |   2776  |    1174091 bp|    0.29 %|
+|     L1/CIN4       |  10165  |    4694227 bp|    1.16 %|
+|   LTR elements:   | 234764  |  122554674 bp|   30.34 %|
+|     BEL/Pao       |    249  |     121077 bp|    0.03 %|
+|     Ty1/Copia     |  70773  |   30608989 bp|    7.58 %|
+|     Gypsy/DIRS1   |  74683  |   60692743 bp|   15.03 %|
+|DNA transposons    |  59580  |   21966440 bp|    5.44 %|
+|   hobo-Activator  |  17060  |    6980161 bp|    1.73 %|
+|   Tc1-IS630-Pogo  |   1759  |     237777 bp|    0.06 %|
+|   MULE-MuDR       |  11712  |    4092183 bp|    1.01 %|
+|   Tourist/Harbinger|  7531  |    1957286 bp|    0.48 %|
+|Rolling-circles     |  6908  |    2666739 bp|    0.66 %|
+|Unclassified:       |236044  |   44046675 bp|   10.90 %|
+|Total interspersed repeats:| |  194911312 bp|   48.25 %|
+|Small RNA:         |   3135  |     387624 bp|    0.10 %|
+|Satellites:        |    367  |      37676 bp|    0.01 %|
+|Simple repeats:    | 166634  |    6914633 bp|    1.71 %|
+|Low complexity:    |  40565  |    1933635 bp|    0.48 %|
+
+```
 cat ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.out <(cat ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.out | tail -n +4) <(cat ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.out | tail -n +4) <(cat ${output_dir}/04_unknown_out/${assembly%.fasta}.unknown_mask.out | tail -n +4) > ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.out
 
 cat ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.out > ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.out
 
 cat ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.out <(cat ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.out | tail -n +4) <(cat ${output_dir}/04_unknown_out/${assembly%.fasta}.unknown_mask.out | tail -n +4) > ${output_dir}/05_full_out/${assembly%.fasta}.complex_mask.out
-
-
-ProcessRepeats -a -species viridiplantae ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.cat.gz 2>&1 | tee ${output_dir}/logs/05_fullmask.log
-```
 
 ```
 assembly="/path/to/assembly"
