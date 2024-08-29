@@ -188,18 +188,22 @@ minimap2 -N 1 -a -x splice -g2000 -G5k -t 35 $assembly ${fastq_name%.fastq}_pore
 # Do not take into account extremely long introns
 samtools sort -@ $threads -o ${minimap_output%.sam}.sorted.bam $minimap_output
 ```
-3952198 + 0 in total (QC-passed reads + QC-failed reads)
-3547405 + 0 primary
-257119 + 0 secondary
-147674 + 0 supplementary
-0 + 0 duplicates
-0 + 0 primary duplicates
-3860426 + 0 mapped (97.68% : N/A)
-3455633 + 0 primary mapped (97.41% : N/A)
+|Mapping summary|
+|---------------|
+|3952198 + 0 in total (QC-passed reads + QC-failed reads)|
+|3547405 + 0 primary|
+|257119 + 0 secondary|
+|147674 + 0 supplementary|
+|0 + 0 duplicates|
+|0 + 0 primary duplicates|
+|3860426 + 0 mapped (97.68% : N/A)|
+|3455633 + 0 primary mapped (97.41% : N/A)|
 
 ```
 stringtie_output="transcriptome.gtf"
 stringtie ${minimap_output%.sam}.sorted.bam -m 500 -t -c 1.5 -f 0.05 -s 4.5 -g 250 -p 35 -o $stringtie_output -l NPTR
+# Conservative parameters for assembly of transcripts based on reference genome. Also produces isoforms. Minimum 500 length, 4.5 per-base coverage for single exon transcript
+# Results in exons, could be CDS or UTRs
 # Convert gtf to gff3, extract sequences with isoforms and use for annotation.
 ```
 
@@ -216,23 +220,36 @@ perl varsplic.pl -input uniprot_sprot_plants.dat -check_vsps -crosscheck -error 
 
 ## Maker Annotation
 ```
+# Create control file for first round
 maker -CTL
 ```
-Add the masked assembly and turn off the repeat masking. Separate different databases using a comma and specify names preceded with a colon.
-Turn on est2genome and protein2genome
-Require a minimum of 50 aminoacids for protein length
-Modify number of cores to allow parallel runs
+Add the masked assembly and turn off the repeat masking. Separate different databases using a comma and specify names preceded with a colon. Turn on est2genome and protein2genome. Require a minimum of 50 aminoacids for protein length. Modify number of cores to allow parallel runs.
 ```
 maker -RM_off 2> maker1.err &
 maker -RM_off 2> maker2.err &
 maker -RM_off 2> maker3.err &
-tail -f maker1.err
+tail -f maker1.err # To monitor run
 ```
 
 ```
+# Retrieve the results (fasta files and gff3)
 gff3_merge -n -s -d ${assembly}.master_datastore_index.log > ${assembly}_Round1_maker.gff
 fasta_merge -o ${assembly}_Round1_maker -d ${assembly}.master_datastore_index.log
-maker2zff -x 0.25 -l 50 -d ${assembly}.master_datastore_index.log
+```
+
+|Results |C:79.2%[S:75.4%,D:3.8%],F:3.9%,M:16.9%,n:1614|
+|--------|-----------------------------------------|
+|1278    |  Complete BUSCOs (C)                    |
+|1217    |  Complete and single-copy BUSCOs (S)    |
+|61      |Complete and duplicated BUSCOs (D)       |
+|63      |Fragmented BUSCOs (F)                    |
+|273     | Missing BUSCOs (M)                      |
+|1614    |  Total BUSCO groups searched            |
+
+```
+# Retrieve zff file for training SNAP
+maker2zff -x 0.25 -l 50 -d ${assembly}.master_datastore_index.log # AED cutoff of 0.25, minimum protein length of 50
+# Train SNAP, first time
 fathom genome.ann genome.dna -categorize 1000 > categorize.log 2>&1
 fathom uni.ann uni.dna -export 1000 -plus > uni-plus.log 2>&1
 mkdir params
@@ -240,25 +257,46 @@ cd params
 forge ../export.ann ../export.dna > ../forge.log 2>&1
 cd ..
 hmm-assembler.pl genome params > ${assembly}_Round1.hmm
-
+# Obtain sequences for training augustus
 samtools faidx $assembly
-awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff | while read rna; do scaffold=`echo ${rna} | awk '{ print $1 }'`; end=`cat ppa_v1.asm.fa.fai | awk -v scaffold="${scaffold}" -v OFS="\t" '{ if ($1 == scaffold) print $2 }'`; echo ${rna} | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'; done | bedtools getfasta -fi $assembly -bed - -fo ${assembly}_Round1_transcripts1000.fasta
-
+awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff | while read rna; do
+  scaffold=`echo ${rna} | awk '{ print $1 }'`
+  end=`cat ppa_v1.asm.fa.fai | awk -v scaffold="${scaffold}" -v OFS="\t" '{ if ($1 == scaffold) print $2 }'`
+  echo ${rna} | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'
+done | bedtools getfasta -fi $assembly -bed - -fo ${assembly}_Round1_transcripts1000.fasta
+# Train Augustus, first time
 busco -i ${assembly}_Round1_transcripts1000.fasta -o ${assembly}_Round1_maker -l embryophyta_odb10 -m genome -c $threads --long --augustus_species arabidopsis --tar --augustus_parameters=--progress=true
 mkdir /opt/augustus/config/species/${assembly}_Round1_maker
 cp ${assembly}_Round1_maker* /opt/augustus/config/species/${assembly}_Round1_maker/.
 ```
 
 ```
+# Get est, altest and protein alignments
 cat ${assembly}_Round1_maker.gff | grep -P "\test2genome" > ${assembly}_Round1_maker.est2genome.gff
 cat ${assembly}_Round1_maker.gff | grep -P "\tcdna2genome" > ${assembly}_Round1_maker.cdna2genome.gff
 cat ${assembly}_Round1_maker.gff | grep -P "\tprotein2genome" > ${assembly}_Round1_maker.protein2genome.gff
 ```
-Add paths to trained models and gffs. Turn off est2genome and protein2genome.  
-Repeat for a third round and activate alt_splice.  
-
-Remove transcripts containing masked regions
+Perform a second round turning off est2genome and protein2genome. Add paths to trained models and alignment files. Retrieve sequences, gff and training files as described above.  
+|Results |C:86.5%[S:83.8%,D:2.7%],F:4.8%,M:8.7%,n:1614|
+|--------|-----------------------------------------|
+|1396    |  Complete BUSCOs (C)                    |
+|1353    |  Complete and single-copy BUSCOs (S)    |
+|43      |Complete and duplicated BUSCOs (D)       |
+|78      |Fragmented BUSCOs (F)                    |
+|140     | Missing BUSCOs (M)                      |
+|1614    |  Total BUSCO groups searched            |
+Retrain SNAP and Augustus and perform a third round as described above. Activate alt_splice to obtain isoform information. Retrieve files as described above.  
+|Results |C:89.9%[S:78.4%,D:11.5%],F:3.0%,M:7.1%,n:1614|
+|--------|-----------------------------------------|
+|1451    |  Complete BUSCOs (C)                    |
+|1266    |  Complete and single-copy BUSCOs (S)    |
+|185      |Complete and duplicated BUSCOs (D)      |
+|49      |Fragmented BUSCOs (F)                    |
+|114     | Missing BUSCOs (M)                      |
+|1614    |  Total BUSCO groups searched            |
+Additional steps to obtain a standard maker build, i.e. evidence-based gene models and predicted-only gene models encoding a functional domain.  
 ```
+# Remove transcripts containing masked regions
 protein_fasta="/path/to/proteins"
 transcript_fasta="/path/to/transcripts"
 gff_file="/path/to/gff"
@@ -267,20 +305,17 @@ seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 |
 seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 > remove_names.txt
 cat remove_names.txt | grep -v -f - $gff_file > ${gff_file%.gff}.filtered1.gff
 cat remove_names.txt | cut -d'-' -f1-5 | grep -f - ${gff_file%.gff}.filtered1.gff | grep -P "\tmRNA\t" | cut -f9 | sed 's/Parent=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | grep -v -f - remove_names.txt | cut -d'-' -f1-5 | sed 's/$/;/' | grep -v -f - ${gff_file%.gff}.filtered1.gff > ${gff_file%.gff}.filtered2.gff
-```
-Get predicted-only gene models without masked regions
-```
+
+# Get predicted-only gene models without masked regions
 non_overlapping_proteins="/path/to/predictions"
 seqkit grep -v --by-seq -p "X" $non_overlapping_proteins > ${non_overlapping_proteins}.nomasked.fasta
-```
-Identify predicted-only gene models with Pfam domains
-```
+# Identify predicted-only gene models with Pfam domains
 interproscan.sh -appl PfamA -iprlookup -goterms -f tsv -i ${non_overlapping_proteins}.nomasked.fasta
 cut -f1 ${non_overlapping_proteins}.nomasked.fasta.tsv | sort | uniq | sed 's/processed/abinit/' | grep -f - $gff_file > ${gff_file%.gff}.predicted_wdom.gff
 ```
-Run an additional maker run only to format the predicted gene models with domains.  
-
+Run an additional maker run only to format the predicted gene models with domains. Only input pred_gff and turn on keep_preds. Retrieve sequences and gff as described above.
 ```
+# Merge both gff files
 gff_predicted_file="/path/to/gff_predicted"
 transcript_predicted="/path/to/transcripts_predicted"
 protein_predicted="/path/to/proteins_predicted"
@@ -289,8 +324,16 @@ gff3_merge -o ${gff_file%.gff}.merged.gff.merged.gff ${gff_file%.gff}.filtered2.
 cat ${transcript_fasta%.fasta}.nomasked.fasta $transcript_predicted > ${transcript_fasta%.fasta}.merged.fasta
 cat ${protein_fasta%.fasta}.nomasked.fasta $protein_predicted > ${protein_fasta%.fasta}.merged.fasta
 ```
-Rename annotations
+|Results |C:89.1%[S:77.6%,D:11.5%],F:3.2%,M:7.7%,n:1614|
+|--------|-----------------------------------------|
+|1437    |  Complete BUSCOs (C)                    |
+|1252    |  Complete and single-copy BUSCOs (S)    |
+|185     |Complete and duplicated BUSCOs (D)       |
+|49      |Fragmented BUSCOs (F)                    |
+|52      | Missing BUSCOs (M)                      |
+|1614    |  Total BUSCO groups searched            |
 ```
+# Rename annotations
 gff3sort.pl --precise --chr_order natural ${gff_file%.gff}.merged.gff > ${gff_file%.gff}.merged.sorted.gff
 maker_map_ids --prefix NPAL_ --sufix _R --iterate 1 --justify 6 ${gff_file%.gff}.merged.sorted.gff > ${gff_file%.gff}.merged.sorted.map
 map_gff_ids ${gff_file%.gff}.merged.sorted.map ${gff_file%.gff}.merged.sorted.gff
@@ -299,6 +342,7 @@ map_fasta_ids ${gff_file%.gff}.merged.sorted.map ${transcript_fasta%.fasta}.merg
 ```
 Functional annotation
 ```
+# BLAST similarity search
 threads=10
 uniprot_db="/path/to/uniprot_db"
 makeblastdb -in $uniprot_db -input_type fasta -dbtype prot
@@ -309,41 +353,46 @@ maker_functional_fasta $uniprot_db maker2uni.blastp ${protein_fasta%.fasta}.merg
 seqkit fx2tab ${protein_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit tab2fx > ${protein_fasta%.fasta}.merged.sorted.blast.fasta
 maker_functional_gff $uniprot_db maker2uni.blastp ${gff_file%.gff}.merged.sorted.gff > ${gff_file%.gff}.merged.sorted.blast.gff
 
+# InterPro functional annotation
 interproscan.sh -appl PfamA -iprlookup -goterms -f tsv -i ${protein_fasta%.fasta}.merged.sorted.blast.fasta
 ipr_update_gff ${gff_file%.gff}.merged.sorted.blast.gff ${protein_fasta%.fasta}.merged.sorted.blast.fasta.tsv > ${gff_file%.gff}.merged.sorted.blast.interpro.gff
 
+# Annotation with EggNOG mapper
 emapper.py -i ${protein_fasta%.fasta}.merged.sorted.blast.fasta --output_dir EM_Viridiplantae --cpu $threads --dbmem --report_orthologs --excel --decorate_gff ${gff_file%.gff}.merged.sorted.blast.interpro.gff -o ${gff_file%.gff}.merged.sorted.blast.interpro --tax_scope Viridiplantae
 ```
-
-Annotation evaluation
+To evaluate the annotation, get some statistics and also isolate gffs to visualize with IGV.
 ```
 QIfile="/path/to/QI_metrics"
-# Number of gene models without UTR: 11,863
 cat $QIfile | awk '$2==0 && $9==0' | wc -l
-# Number of gene models with both UTRs: 11,500
 cat $QIfile | awk '$2>0 && $9>0' | wc -l
-# Number of gene models with 5UTR: 12,833
 cat $QIfile | awk '$2>0' | wc -l
-# Number of gene models with 3UTR: 13,802
 cat $QIfile | awk '$9>0' | wc -l
-# Mean 5UTR length: 315.013
 cat $QIfile | cut -f2 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-# Mean 3UTR length: 500.779
 cat $QIfile | cut -f9 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-# Number gene models with exons covered by EST: 15,306
 cat $QIfile | awk '$4>0' | wc -l
-# Number of gene models with exons covered by EST, or EST or Protein: 20,601
 cat $QIfile | awk '$5>0' | wc -l
-# Average fraction of exons covered by EST: 0.854569
 cat $QIfile | awk '$4>0' | cut -f4 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-# Average fraction of exons covered by EST or Protein: 0.932506
 cat $QIfile | awk '$5>0' | cut -f5 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-# Number of gene models with more than 1 exon: 23,838
 cat $QIfile | awk '$8>1' | wc -l
-# Number of gene models with more than 1 exon with splice sites covered by EST: 14,761
 cat $QIfile | awk '$8>1' | awk '$3>0' | wc -l
-# Average fraction of splice sites covered by EST: 0.874982
 cat $QIfile | awk '$8>1' | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
+```
+|Description | All|
+|------------|----|
+|Gene models without UTR:| 9,694|
+|Gene models with both UTRs:| 11,405|
+|Gene models with 5UTR:| 12,673|
+|Gene models with 3UTR:| 13,645|
+|Mean 5UTR length:| 314.173|
+|Mean 3UTR length:| 500.219|
+|Gene models with exons covered by EST:| 15,067|
+|Gene models with exons covered by EST, or EST or Protein:| 19,641|
+|Average fraction of exons covered by EST:| 0.857629|
+|Average fraction of exons covered by EST or Protein:| 0.936047|
+|Gene models with more than 1 exon:| 22,195|
+|Gene models with more than 1 exon with splice sites covered by EST:| 14,527|
+|Average fraction of splice sites covered by EST:| 0.876986|
+```
 ## Functional annotation statistics
 # Number of gene models annotated with InterPro: 23,201
 cat 2024-05-31_Npal_rnd3.merged2.proteins.sorted.blast.fasta.tsv | cut -f1 | sort | uniq | wc -l
