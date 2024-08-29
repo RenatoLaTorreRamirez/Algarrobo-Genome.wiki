@@ -25,6 +25,15 @@ cat RepeatsTotal.prefix.fa | seqkit fx2tab | grep "Unknown" | seqkit tab2fx > Re
 |RepeatsTotal.prefix.fa    |FASTA   |DNA      |2,807  |4,878,273       |36  |1,737.9   |13,146|
 |RepeatsKnown.prefix.fa    |FASTA   |DNA      |1,444  |3,768,436       |39  |2,609.7   |13,146|
 |RepeatsUnknown.prefix.fa  |FASTA   |DNA      |1,363  |1,109,837       |36    |814.3   |11,442|
+Five most abundant repeat types
+|Number| Type|
+|------|-----|
+|  1363 |Unknown|
+|    518 |LTR/unknown|
+|    357 |LTR/Gypsy|
+|    333 |LTR/Copia|
+|     37 |DNA/CMC-EnSpm|
+
 ## Repeat masking
 ```
 threads=30
@@ -35,6 +44,19 @@ unknown_library="/path/to/unknown_repeats"
 
 mkdir -p ${output_dir}/01_simple_out ${output_dir}/02_viridiplantae_out ${output_dir}/03_known_out ${output_dir}/04_unknown_out ${output_dir}/05_full_out ${output_dir}/logs
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/01_simple_out -noint -xsmall $assembly 2>&1 | tee ${output_dir}/logs/01_simplemask.log
+```
+|Description |Value|
+|------------|-----|
+|total length  | 403920388 bp  (403847788 bp excl N/X-runs)|
+|GC level      |    34.27 %|
+|bases masked  |   9518266 bp ( 2.36 %)
+
+|Type          | Number of elments | Length occupied | Percentage of sequence|
+|--------------|-------------------|-----------------|-----------------------|
+|Simple repeats|  167011      |7417610 bp|    1.84 %|
+|Low complexity|   40628      |2100656 bp|    0.52 %|
+
+```
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/02_viridiplantae_out -nolow -species viridiplantae ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/02_viridiplantaemask.log
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/03_known_out -nolow -lib $known_library ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/03_knownmask.log
 RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/04_unknown_out -nolow -lib $unknown_library ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/04_unknownmask.log
