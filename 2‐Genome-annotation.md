@@ -281,6 +281,7 @@ Perform a second round turning off est2genome and protein2genome. Add paths to t
 |78      |Fragmented BUSCOs (F)                    |
 |140     | Missing BUSCOs (M)                      |
 |1614    |  Total BUSCO groups searched            |
+
 Retrain SNAP and Augustus and perform a third round as described above. Activate alt_splice to obtain isoform information. Retrieve files as described above.  
 |Results |C:89.9%[S:78.4%,D:11.5%],F:3.0%,M:7.1%,n:1614|
 |--------|-----------------------------------------|
