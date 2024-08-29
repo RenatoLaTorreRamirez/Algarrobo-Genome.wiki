@@ -20,6 +20,11 @@ cat RepeatsTotal.fa | seqkit fx2tab | awk '{print "NelPal1_"$0}' | seqkit tab2fx
 cat RepeatsTotal.prefix.fa | seqkit fx2tab | grep -v "Unknown" | seqkit tab2fx > RepeatsKnown.prefix.fa
 cat RepeatsTotal.prefix.fa | seqkit fx2tab | grep "Unknown" | seqkit tab2fx > RepeatsUnknown.prefix.fa
 ```
+|file                      |format  |type  |num_seqs    |sum_len  |min_len  |avg_len  |max_len|
+|--------------------------|--------|------|------------|---------|---------|---------|-------|
+|RepeatsTotal.prefix.fa    |FASTA   |DNA      |2,807  |4,878,273       |36  |1,737.9   |13,146|
+|RepeatsKnown.prefix.fa    |FASTA   |DNA      |1,444  |3,768,436       |39  |2,609.7   |13,146|
+|RepeatsUnknown.prefix.fa  |FASTA   |DNA      |1,363  |1,109,837       |36    |814.3   |11,442|
 ## Repeat masking
 ```
 threads=30
