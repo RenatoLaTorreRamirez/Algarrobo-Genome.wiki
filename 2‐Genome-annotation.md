@@ -200,7 +200,7 @@ perl varsplic.pl -input uniprot_sprot_plants.dat -check_vsps -crosscheck -error 
 
 ## Alternative transcriptomes
 ```
-# Download from NCBI transcriptomes of P. cineraria, N. alba and N. juliflora
+# Download from NCBI transcriptomes of P. cineraria and N. alba
 ```
 
 ## Maker Annotation
