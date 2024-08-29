@@ -140,23 +140,20 @@ ProcessRepeats -a -species viridiplantae ${output_dir}/05_full_out/${assembly%.f
 |Low complexity:    |  40565  |    1933635 bp|    0.48 %|
 
 ```
+# Generate output file for all, simple and complex repeats
 cat ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.out <(cat ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.out | tail -n +4) <(cat ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.out | tail -n +4) <(cat ${output_dir}/04_unknown_out/${assembly%.fasta}.unknown_mask.out | tail -n +4) > ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.out
 
 cat ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.out > ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.out
 
 cat ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.out <(cat ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.out | tail -n +4) <(cat ${output_dir}/04_unknown_out/${assembly%.fasta}.unknown_mask.out | tail -n +4) > ${output_dir}/05_full_out/${assembly%.fasta}.complex_mask.out
 
-```
+# Generate GFF3 file of all, simple and complex repeats
 assembly="/path/to/assembly"
-output_dir="/path/to/output_dir"
 ./rmOutToGFF3custom -o ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.out > ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.gff3
 ./rmOutToGFF3custom -o ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.out > ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.gff3
 ./rmOutToGFF3custom -o ${output_dir}/05_full_out/${assembly%.fasta}.complex.mask.out > ${output_dir}/05_full_out/${assembly%.fasta}.complex_mask.gff3
-```
 
-```
-assembly="/path/to/assembly"
-output_dir="/path/to/output_dir"
+# Soft mask simple repeats and hard mask complex repeats
 bedtools maskfasta -soft -fi $assembly -bed ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.gff3 -fo ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.soft.fasta
 bedtools maskfasta -fi ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.soft.fasta -bed ${output_dir}/05_full_out/${assembly%.fasta}.complex_mask.gff3 -fo ${output_dir}/05_full_out/${assembly%.fasta}.simple_mask.soft.complex_mask.hard.fasta
 ```
