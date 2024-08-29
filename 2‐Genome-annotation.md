@@ -183,8 +183,19 @@ assembly="/path/to/assembly"
 fastq_name="cDNA_alltissues.fastq"
 minimap_output="cDNA_alignment_ref.sam"
 minimap2 -N 1 -a -x splice -g2000 -G5k -t 35 $assembly ${fastq_name%.fastq}_porechop_nanofilt_q9_l500.fastq > $minimap_output
+# N -> Output secondary alignments. When using long read cDNA it can output unspliced pseudogenes.
+#-x splic means orientation of transcript is unknown and does two rounds of alignment to infer the orientation
+# Do not take into account extremely long introns
 samtools sort -@ $threads -o ${minimap_output%.sam}.sorted.bam $minimap_output
 ```
+3952198 + 0 in total (QC-passed reads + QC-failed reads)
+3547405 + 0 primary
+257119 + 0 secondary
+147674 + 0 supplementary
+0 + 0 duplicates
+0 + 0 primary duplicates
+3860426 + 0 mapped (97.68% : N/A)
+3455633 + 0 primary mapped (97.41% : N/A)
 
 ```
 stringtie_output="transcriptome.gtf"
