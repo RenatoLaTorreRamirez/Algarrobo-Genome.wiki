@@ -291,6 +291,7 @@ Retrain SNAP and Augustus and perform a third round as described above. Activate
 |49      |Fragmented BUSCOs (F)                    |
 |114     | Missing BUSCOs (M)                      |
 |1614    |  Total BUSCO groups searched            |
+
 Additional steps to obtain a standard maker build, i.e. evidence-based gene models and predicted-only gene models encoding a functional domain.  
 ```
 # Remove transcripts containing masked regions
@@ -337,7 +338,7 @@ map_gff_ids ${gff_file%.gff}.merged.sorted.map ${gff_file%.gff}.merged.sorted.gf
 map_fasta_ids ${gff_file%.gff}.merged.sorted.map ${protein_fasta%.fasta}.merged.fasta
 map_fasta_ids ${gff_file%.gff}.merged.sorted.map ${transcript_fasta%.fasta}.merged.fasta
 ```
-Functional annotation
+## Functional annotation
 ```
 # BLAST similarity search
 threads=10
