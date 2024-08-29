@@ -1,7 +1,3 @@
-## Connect to the server
-```
-<user>@38.43.142.252
-```
 ## Repeat library construction
 ```
 threads=30
@@ -363,19 +359,19 @@ emapper.py -i ${protein_fasta%.fasta}.merged.sorted.blast.fasta --output_dir EM_
 To evaluate the annotation, get some statistics and also isolate gffs to visualize with IGV.
 ```
 QIfile="/path/to/QI_metrics"
-cat $QIfile | awk '$2==0 && $9==0' | wc -l
-cat $QIfile | awk '$2>0 && $9>0' | wc -l
-cat $QIfile | awk '$2>0' | wc -l
-cat $QIfile | awk '$9>0' | wc -l
-cat $QIfile | cut -f2 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-cat $QIfile | cut -f9 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-cat $QIfile | awk '$4>0' | wc -l
-cat $QIfile | awk '$5>0' | wc -l
-cat $QIfile | awk '$4>0' | cut -f4 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-cat $QIfile | awk '$5>0' | cut -f5 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-cat $QIfile | awk '$8>1' | wc -l
-cat $QIfile | awk '$8>1' | awk '$3>0' | wc -l
-cat $QIfile | awk '$8>1' | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
+awk '$2==0 && $9==0' $QIfile | wc -l
+awk '$2>0 && $9>0' $QIfile | wc -l
+awk '$2>0' $QIfile | wc -l
+awk '$9>0' $QIfile | wc -l
+cut -f2 $QIfile | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+cut -f9 $QIfile | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+awk '$4>0' $QIfile | wc -l
+awk '$5>0' $QIfile | wc -l
+awk '$4>0' $QIfile | cut -f4 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+awk '$5>0' $QIfile | cut -f5 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
+awk '$8>1' $QIfile | wc -l
+awk '$8>1' $QIfile | awk '$3>0' | wc -l
+awk '$8>1' $QIfile | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
 ```
 |Description | All|
 |------------|----|
@@ -394,46 +390,112 @@ cat $QIfile | awk '$8>1' | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
 |Average fraction of splice sites covered by EST:| 0.876986|
 ```
 ## Functional annotation statistics
-# Number of gene models annotated with InterPro: 23,201
-cat 2024-05-31_Npal_rnd3.merged2.proteins.sorted.blast.fasta.tsv | cut -f1 | sort | uniq | wc -l
 GFFfile=2024_Algarrobo_rnd6.genes.maker.ipr.blast.emapper.decorated.gff
-# Number of gene models annotated with SwissProt
-cat $GFFfile | grep -P "\tmRNA" | cut -f9 | grep -v "Note=Protein of unknown function" | wc -l
-# Number of gene models annotated with EggNOG
-cat $GFFfile | grep -P "\tmRNA" | cut -f9 | grep "em_target" | wc -l
-# Functional annotation overlaps were drawn in a Venn diagram
-# Number of gene models with COG categories: 22,440
+cut -f1 $Interpro_output | sort | uniq | wc -l
+grep -P "\tmRNA" $GFFfile | cut -f9 | grep -v "Note=Protein of unknown function" | wc -l
+grep -P "\tmRNA" $GFFfile | cut -f9 | grep "em_target" | wc -l
+```
+|Description | All|
+|------------|----|
+|Gene models annotated with InterPro:|20,947|
+|Gene models annotated with SwissProt:|19,571|
+|Gene models annotated with EggNOG:|23,818|
+```
 cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -d'#' -f2 | cut -d';' -f1 | grep -v "None" | wc -l
+```
+|Description | All|
+|------------|----|
+|Gene models with COG categories:|22,440|
+```
 # Get list of COG categories for all gene models:
 cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -d'#' -f2 | cut -d';' -f1 | grep -v "None" | grep -o . | sort | uniq -c | sort -rn | head
-# Get matches to SwissProt proteins
-cat $GFFfile | grep -P "\tmRNA\t" | grep "Note=Similar to" | cut -f9 | sed 's/Note=/#/' | cut -d'#' -f2 | cut -d';' -f1 | sed 's/(Fragment/(fragment/' | sed 's/([A-Z][a-z][a-z]/\t/' | cut -f2 | cut -d')' -f1 | sort | uniq -c | sort -rn | head
-# Get KEGG pathway list for all gene models
-cat $GFFfile | grep -P "\tmRNA" | grep "em_KEGG_Pathway" | sed 's/em_KEGG_Pathway=/\t/' | cut -f10 | cut -d';' -f1 | sed 's/n/\n/g' | sort | uniq -c | sort -rn | head
-# Get PFAM list for all gene models
-cat 2024-05-31_Npal_rnd3.merged2.proteins.sorted.blast.fasta.tsv | cut -f1,5 | sort | uniq | cut -f2 | sort | uniq -c | sort -rn | head
-# Get number of protein kinase domains identified with EggNOG: 814
-cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase" | wc -l
-# Get number of protein kinase tyr domains identified with EggNOG:568
-cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase_Tyr" | wc -l
-# Get number of LRR domains identified with EggNOG: 463
-cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "LRR" | wc -l
-# Get number of PPR domains identified with EggNOG: 465
-cat $GFFfile | grep -P "\tmRNA" | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "PPR" | wc -l
-# Number of gene models involved in carbon fixation modules: 88
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map00710" | wc -l
-# Number of genes involved in carbon fixation modules: 80
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map00710" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-# Number of gene models involved in biosynthesis of secondary metabolites: 1,775
-cat $GFFfile | grep -P "\tmRNA" | grep "map01110" | wc -l
-# Number of genes involved in biosynthesis of secondary metabolites: 1,658
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-# Number of gene models also involved in biosynthesis of secondary metabolites: 15
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map00940" | grep -v "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-# Number of genes involved in signal transduction pathways: 312
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map04075" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-# Number of genes involved in plant-pathogen interaction: 245
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map04626" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-# Number of genes involved in MAPK signaling pathways: 188
-cat $GFFfile | grep -P "\tmRNA\t" | grep "map04016" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
 ```
+|n      | COG category|
+|-------|-------------|
+|   7369| S|
+|   2036| T|
+|   2032| K|
+|   1890| O|
+|   1432| G|
+|    940| U|
+|    938| Q|
+|    897| J|
+|    758| E|
+|    743| A|
+```
+# Get matches to SwissProt proteins:
+grep -P "\tmRNA\t" $GFFfile | grep "Note=Similar to" | cut -f9 | sed 's/Note=/#/' | cut -d'#' -f2 | cut -d';' -f1 | sed 's/(Fragment/(fragment/' | sed 's/([A-Z][a-z][a-z]/\t/' | cut -f2 | cut -d')' -f1 | sort | uniq -c | sort -rn | head
+```
+|n      | BLAST sp. match|
+|-------|----------------|
+|  15328| Arabidopsis thaliana|
+|    870| Oryza sativa subsp. japonica|
+|    311| Glycine max|
+|    213| Pisum sativum|
+|    173| Solanum lycopersicum|
+|    164| Nicotiana tabacum|
+|    160| Medicago truncatula|
+|    110| Vitis vinifera|
+|    100| Solanum tuberosum|
+|     87| Petunia hybrida|
+```
+# Get KEGG pathway list for all gene models
+grep -P "\tmRNA" $GFFfile | grep "em_KEGG_Pathway" | sed 's/em_KEGG_Pathway=/\t/' | cut -f10 | cut -d';' -f1 | sed 's/n/\n/g' | sort | uniq -c | sort -rn | head
+```
+|n       | KEGG pathway list|
+|--------|------------------|
+|    316 |ko03010,map03010|
+|    250 |ko04075,map04075|
+|    161 |ko04626,map04626|
+|    141 |ko03040,map03040|
+|    129 |ko04010,ko04064,ko04620,ko04621,ko04624,ko04722,ko05133,ko05140,ko05142,ko05145,ko05152,ko05162,ko05164,...|
+|    109 |ko04141,map04141|
+|    107 |ko00940,ko01100,ko01110,map00940,map01100,map01110|
+|    107 |ko00040,ko01100,map00040,map01100|
+|     92 |ko03013,map03013|
+|     89 |ko04144,map04144|
+```
+# Get PFAM list for all gene models
+cut -f1,5 $Interpro_output | sort | uniq | cut -f2 | sort | uniq -c | sort -rn | head
+```
+|n      | PFAM   |
+|-------|--------|
+|    421| PF00069|
+|    387| PF01535|
+|    367| PF13041|
+|    242| PF07714|
+|    232| PF00560|
+|    230| PF00067|
+|    225| PF00400|
+|    225| PF00076|
+|    217| PF13639|
+|    207| PF00249|
+```
+grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase" | wc -l
+grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase_Tyr" | wc -l
+grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "LRR" | wc -l
+grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "PPR" | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map00710" | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map00710" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+grep -P "\tmRNA" $GFFfile | grep "map01110" | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map00940" | grep -v "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map04075" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map04626" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+grep -P "\tmRNA\t" $GFFfile | grep "map04016" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+```
+|Description | All|
+|------------|----|
+|Protein kinase domains identified with EggNOG:|814|
+|Protein kinase tyr domains identified with EggNOG:|568|
+|LRR domains identified with EggNOG:|463|
+|PPR domains identified with EggNOG:|465|
+|Gene models involved in carbon fixation modules:|88|
+|Genes involved in carbon fixation modules:|80|
+|Gene models involved in biosynthesis of secondary metabolites:|1,775|
+|Genes involved in biosynthesis of secondary metabolites:|1,658|
+|Gene models also involved in biosynthesis of secondary metabolites:|15|
+|Genes involved in signal transduction pathways:|312|
+|Genes involved in plant-pathogen interaction:|245|
+|Genes involved in MAPK signaling pathways:|188|
+
