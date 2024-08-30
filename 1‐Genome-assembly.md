@@ -73,7 +73,23 @@ kat hist -t $threads -o kat_hist $short_reads
 kat plot spectra-hist -x 300 -o kat_hist.png kat_hist
 kat gcp -t $threads -o kat_gcp $short_reads #Be mindful that it should be taken as a single argument. Otherwise input manually within ''
 kat plot spectra-mx -i -o kat_plot_spectramx kat_comp-main.mx
-# Upload histogram to GenomeScope
+# Upload histogram to GenomeScope, kmer 21, ploidy 2, coverage limit 10000
+```
+
+```
+# Create FILES file with paths to short read files
+kmc -k21 -t90 -m500 -ci1 -cs10000 @FILES kmcdb tmp
+kmc_tools transform kmcdb histogram kmcdb_k21.hist -cx10000
+# Choose lower and upper coverage thresholds
+L=$(smudgeplot.py cutoff kmcdb_k21.hist L)
+U=$(smudgeplot.py cutoff kmcdb_k21.hist U)
+# Extract kmers in the coverage range using kmc_dump
+kmc_dump kmcdb_k21.hist -ci"$L" -cx"$U" dump -o kmcdb_L"$L"_U"$U".dump
+kmc_tools transform kmcdb -ci"$L" -cx"$U" dump -s kmcdb_L"$L"_U"$U".dump
+# Compute the set of kmer pairs
+smudgeplot.py hetkmers -o kmcdb_L"$L"_U"$U" < kmcdb_L"$L"_U"$U".dump
+# Report haploid kmer coverage reported by GenomeScope or let it be estimated for generating the smudgeplot
+smudgeplot.py plot kmcdb_L"$L"_U"$U"_coverages.tsv
 ```
 
 ## Genome assembly and polishing
