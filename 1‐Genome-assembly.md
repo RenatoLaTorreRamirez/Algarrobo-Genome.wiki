@@ -1,8 +1,3 @@
-## Connect to the server using ssh
-```
-<user>@38.43.142.252
-```
-
 ## Prepare long reads
 ```
 libs_path="path/to/libraries/directories"
