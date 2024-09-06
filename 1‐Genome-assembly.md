@@ -12,20 +12,25 @@ guppy_basecaller --recursive -i $libs_path -s $fastq_output --config dna_r9.4.1_
 ```
 porechop-runner.py -i $fastq_output -o ${fastq_output%.fastq}_porechop.fastq -t $threads
 ```
-**file                              | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len**  
-All_Nanopore_lib12_porechop.fastq | FASTQ  | DNA  | 6,662,280 | 43,482,723,010      | 14 | 6,526.7 | 272,293
+|file                              | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len|
+|-------------------------|--------|-------|-----------------|---------|---------|---------|--------|
+|All_Nanopore_lib12_porechop.fastq | FASTQ  | DNA  | 6,662,280 | 43,482,723,010      | 14 | 6,526.7 | 272,293|
 ```
 NanoFilt -q 9 -l 10000 ${fastq_output%.fastq}_porechop.fastq > ${fastq_output%.fastq}_porechop_nanofilt_q9_l10k.fastq
 ```
-**file                                               | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len**  
-All_Nanopore_lib12_porechop_nanofilt_q9_l10k.fastq | FASTQ  | DNA  | 1,438,621 | 27,937,795,880  | 10,000 | 19,419.8 | 272,293
+|file                                               | format | type  | num_seqs        | sum_len | min_len  | avg_len | max_len|
+|-------------------------|--------|-------|-----------------|---------|---------|---------|--------|
+|All_Nanopore_lib12_porechop_nanofilt_q9_l10k.fastq | FASTQ  | DNA  | 1,438,621 | 27,937,795,880  | 10,000 | 19,419.8 | 272,293|
 ```
 mkdir -p kraken_filter
-kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --report kraken_filter/long_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/long_reads_kraken_unc.fastq --output kraken_filter/long_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/long_reads_kraken.log
+kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --report kraken_filter/long_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/long_reads_kraken_unc.fastq --output kraken_filter/long_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 \
+| tee -a kraken_filter/long_reads_kraken.log
 ```
-**Kraken results:**  
-38929 sequences classified (2.71%)  
-1399692 sequences unclassified (97.29%)  
+|Kraken results:|
+|--------------|
+|38929 sequences classified (2.71%)|
+|1399692 sequences unclassified (97.29%)|
+
 |file                                       | format | type  | num_seqs        | sum_len | min_len | avg_len | max_len|
 |-------------------------------------------|--------|-------|-----------------|---------|---------|---------|--------|
 |kraken_filter/long_reads_kraken_unc2.fastq | FASTQ  | DNA  | 1,399,692 | 27,264,664,973  | 10,000  | 19,479 | 220,226|
@@ -53,7 +58,8 @@ AdapterRemoval --file1 $reads1 --file2 $reads2 --adapter1 AGATCGGAAGAGCACACGTCTG
 |Short_reads.pair2.truncated | FASTQ  | DNA  | 225,613,595 | 33,959,834,341     | 100   | 150.5     | 151|
 ```
 mkdir -p kraken_filter
-kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --minimum-base-quality 20 --report kraken_filter/short_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/short_reads_kraken_unc#.fastq --output kraken_filter/short_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 | tee -a kraken_filter/short_reads_kraken.log
+kraken2 --paired --db /path/to/Kraken_plusPF_database_dir --threads $threads --minimum-base-quality 20 --report kraken_filter/short_reads_kraken.report --confidence 0.05 --minimum-hit-groups 4 --unclassified-out kraken_filter/short_reads_kraken_unc#.fastq --output kraken_filter/short_reads_kraken.output $adapter_removal_output_1 $adapter_removal_output_2 \
+| tee -a kraken_filter/short_reads_kraken.log
 ```
 |Kraken results|
 |--------------|
@@ -71,7 +77,7 @@ threads=5
 short_reads="path/to/cleaned/short_reads_1" # Use "?" to select both directions
 kat hist -t $threads -o kat_hist $short_reads
 kat plot spectra-hist -x 300 -o kat_hist.png kat_hist
-kat gcp -t $threads -o kat_gcp $short_reads #Be mindful that it should be taken as a single argument. Otherwise input manually within ''
+kat gcp -t $threads -o kat_gcp $short_reads #It should be taken as a single argument. Otherwise input manually within ''
 kat plot spectra-mx -i -o kat_plot_spectramx kat_comp-main.mx
 # Upload histogram to GenomeScope, kmer 21, ploidy 2, coverage limit 10000
 ```
@@ -97,7 +103,7 @@ smudgeplot.py plot kmcdb_L"$L"_U"$U"_coverages.tsv
 threads=5
 reads1_cleaned="path/to/reads_1_cleaned_file"
 reads2_cleaned="path/to/reads_2_cleaned_file"
-long_reads_cleaned="parh/to/long_reads_cleaned_file"
+long_reads_cleaned="path/to/long_reads_cleaned_file"
 
 flye --nano-hq $long_reads --out-dir Assembly --threads $threads -i 0
 ```
@@ -139,7 +145,8 @@ medaka_consensus -d Med_output_r1/assembly_Med1.fasta -i $long_reads_cleaned -m 
 |C:98.3%[S:91.8%,D:6.5%],F:0.6%,M:1.1%,n:2326|
 ```
 bwa index Med_output_r2/assembly_Med2.fasta
-bwa mem -t $threads Med_output_r2/assembly_Med2.fasta $reads1_cleaned $reads2_cleaned | samtools sort -@ $threads -o bwa_mapping_sort.bam
+bwa mem -t $threads Med_output_r2/assembly_Med2.fasta $reads1_cleaned $reads2_cleaned \
+| samtools sort -@ $threads -o bwa_mapping_sort.bam
 mkdir tmp
 java -Xmx200g -Djava.io.tmpdir=`pwd`/tmp -jar /path/to/picard.jar MarkDuplicates INPUT=bwa_mapping_sort.bam OUTPUT=bwa_mapping_sort_marked.bam METRICS_FILE=bwa_mapping_sort_marked.txt VALIDATION_STRINGENCY=LENIENT
 samtools index bwa_mapping_sort_marked.bam
@@ -163,7 +170,8 @@ samtools index bwa_mapping_sort_marked.bam
 |5662976 + 0 with mate mapped to a different chr|
 |3399057 + 0 with mate mapped to a different chr (mapQ>=5)|
 ```
-pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 | tee Pilon_round1.log # Version 1.24
+pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --changes --diploid --fix bases -Xmx30G --output assembly_Med2_Pil1 --outdir Pilon_round1 2>&1 \
+| tee Pilon_round1.log # Version 1.24
 ```
 |Pilon results:|
 |--------------|
@@ -198,7 +206,8 @@ pilon --genome Med_output_r2/assembly_Med2.fasta --frags bwa_mapping_sort.bam --
 |3648974 + 0 with mate mapped to a different chr|
 |2121691 + 0 with mate mapped to a different chr (mapQ>=5)|
 ```
-pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 | tee Pilon_round2.log
+pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil2 --outdir Pilon_round2 2>&1 \
+| tee Pilon_round2.log
 ```
 |Pilon results|
 |-------------|
@@ -233,7 +242,8 @@ pilon --genome Pilon_round1/assembly_Med2_Pil1.fasta --frags bwa_mapping_sort.ba
 |3473102 + 0 with mate mapped to a different chr|
 |2011763 + 0 with mate mapped to a different chr (mapQ>=5)|
 ```
-pilon --genome Pilon_round2/assembly_Med2_Pil2.fasta --frags bwa_mapping_sort2.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil3 --outdir Pilon_round3 2>&1 | tee Pilon_round3.log
+pilon --genome Pilon_round2/assembly_Med2_Pil2.fasta --frags bwa_mapping_sort2.bam --changes --tracks --diploid --fix bases --Xmx30G --output assembly_Med2_Pil3 --outdir Pilon_round3 2>&1 \
+| tee Pilon_round3.log
 ```
 |Pilon results|
 |-------------|
@@ -253,18 +263,21 @@ assembly="path/to/assembly"
 long_reads="path/to/cleaned/long/reads"
 output_prefix="Npallida"
 pd_path="/path/to/purge_dups"
-minimap2 -t 30 -I 10G -x map-ont $assembly $long_reads | gzip -c - > ${output_prefix}.paf.gz
+minimap2 -t 30 -I 10G -x map-ont $assembly $long_reads \
+| gzip -c - > ${output_prefix}.paf.gz
 ${pd_path}/bin/pbcstat ${output_prefix}.paf.gz
 ${pd_path}/bin/calcuts PB.stat > cutoffs 2>calcults.log
 ${pd_path}/bin/split_fa $assembly > ${assembly}.split
-minimap2 -t 30 -xasm5 -DP ${assembly}.split ${assembly}.split | gzip -c - > ${assembly}.split.self.paf.gz
+minimap2 -t 30 -xasm5 -DP ${assembly}.split ${assembly}.split \
+| gzip -c - > ${assembly}.split.self.paf.gz
 python3 /path/to/purge_dups/scripts/hist_plot.py -c cutoffs PB.stat PB.cov.png #Check that automatic cutoffs look right, otherwise input manually
 ${pd_path}/bin/calcuts -l 5 -m 85 -u 200 PB.stat > cutoffs_manual
 ${pd_path}/bin/purge_dups -2 -T cutoffs_manual -c PB.base.cov ${assembly}.split.self.paf.gz > dups.man.bed 2> purge_dups.man.log
 ${pd_path}/bin/get_seqs -p manual -e dups.man.bed $assembly
 
 #Visualize haplotig removal results
-minimap2 -t 30 -I 10G -x map-ont manual.purged.fa $long_reads | gzip -c - > purged_${output_prefix}.paf.gz
+minimap2 -t 30 -I 10G -x map-ont manual.purged.fa $long_reads \
+| gzip -c - > purged_${output_prefix}.paf.gz
 mkdir purged
 ${pd_path}/bin/pbcstat -O purged/ ${output_prefix}.paf.gz
 ${pd_path}/bin/calcuts purged/PB.stat > purged/cutoffs 2>purged/calcults.log
