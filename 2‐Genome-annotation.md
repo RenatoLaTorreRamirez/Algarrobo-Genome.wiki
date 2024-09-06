@@ -3,7 +3,8 @@
 threads=30
 assembly="/path/to/assembly"
 BuildDatabase -name Neltuma_pallida -engine ncbi $assembly
-RepeatModeler -threads $threads -engine ncbi -database Neltuma_pallida 2>&1 | tee RepeatModeler.log
+RepeatModeler -threads $threads -engine ncbi -database Neltuma_pallida 2>&1 \
+| tee RepeatModeler.log
 
 gt suffixerator -db $assembly -indexname $assembly -tis -suf -lcp -des -ssp -sds -dna
 gt ltrharvest -index $assembly -minlenltr 100 -maxlenltr 7000 -mintsd 4 -maxtsd 6 -motif TGCA -motifmis 1 -similar 85 -vic 10 -seed 20 -seqids yes > ${assembly}.harvest.scn
@@ -12,9 +13,16 @@ cat ${assembly}.harvest.scn ${assembly}.finder.combine.scn > ${assembly}.rawLTR.
 LTR_retriever -genome $assembly -inharvest ${assembly}.rawLTR.scn -threads $threads
 
 cat consensi.fa.classified ${assembly}.LTRlib.fa > RepeatsTotal.fa
-cat RepeatsTotal.fa | seqkit fx2tab | awk '{print "NelPal1_"$0}' | seqkit tab2fx > RepeatsTotal.prefix.fa
-cat RepeatsTotal.prefix.fa | seqkit fx2tab | grep -v "Unknown" | seqkit tab2fx > RepeatsKnown.prefix.fa
-cat RepeatsTotal.prefix.fa | seqkit fx2tab | grep "Unknown" | seqkit tab2fx > RepeatsUnknown.prefix.fa
+cat RepeatsTotal.fa | seqkit fx2tab | awk '{print "NelPal1_"$0}' \
+| seqkit tab2fx > RepeatsTotal.prefix.fa
+cat RepeatsTotal.prefix.fa \
+| seqkit fx2tab \
+| grep -v "Unknown" \
+| seqkit tab2fx > RepeatsKnown.prefix.fa
+cat RepeatsTotal.prefix.fa \
+| seqkit fx2tab \
+| grep "Unknown" \
+| seqkit tab2fx > RepeatsUnknown.prefix.fa
 ```
 |file                      |format  |type  |num_seqs    |sum_len  |min_len  |avg_len  |max_len|
 |--------------------------|--------|------|------------|---------|---------|---------|-------|
@@ -40,14 +48,16 @@ known_library="/path/to/known_repeats"
 unknown_library="/path/to/unknown_repeats"
 
 mkdir -p ${output_dir}/01_simple_out ${output_dir}/02_viridiplantae_out ${output_dir}/03_known_out ${output_dir}/04_unknown_out ${output_dir}/05_full_out ${output_dir}/logs
-RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/01_simple_out -noint -xsmall $assembly 2>&1 | tee ${output_dir}/logs/01_simplemask.log
+RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/01_simple_out -noint -xsmall $assembly 2>&1 \
+| tee ${output_dir}/logs/01_simplemask.log
 ```
 |Type          | Number of elments | Length occupied | Percentage of sequence|
 |--------------|-------------------|-----------------|-----------------------|
 |Simple repeats:|  167011      |7417610 bp|    1.84 %|
 |Low complexity:|   40628      |2100656 bp|    0.52 %|
 ```
-RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/02_viridiplantae_out -nolow -species viridiplantae ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/02_viridiplantaemask.log
+RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/02_viridiplantae_out -nolow -species viridiplantae ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.masked.fasta 2>&1 \
+| tee ${output_dir}/logs/02_viridiplantaemask.log
 ```
 |Type          | Number of elments | Length occupied | Percentage of sequence|
 |--------------|-------------------|-----------------|-----------------------|
@@ -71,7 +81,8 @@ RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/02_viridiplantae_out -nolow -s
 |Small RNA:          |   745    |   116254 bp|    0.03 %|
 |Satellites:         |   414    |   128591 bp|    0.03 %|
 ```
-RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/03_known_out -nolow -lib $known_library ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/03_knownmask.log
+RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/03_known_out -nolow -lib $known_library ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.masked.fasta 2>&1 \
+| tee ${output_dir}/logs/03_knownmask.log
 ```
 |Type          | Number of elments | Length occupied | Percentage of sequence|
 |--------------|-------------------|-----------------|-----------------------|
@@ -96,7 +107,8 @@ RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/03_known_out -nolow -lib $know
 |Small RNA:          |  2389   |    273413 bp|    0.07 %|
 |Simple repeats:     |     5   |       179 bp|    0.00 %|
 ```
-RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/04_unknown_out -nolow -lib $unknown_library ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.masked.fasta 2>&1 | tee ${output_dir}/logs/04_unknownmask.log
+RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/04_unknown_out -nolow -lib $unknown_library ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.masked.fasta 2>&1 \
+| tee ${output_dir}/logs/04_unknownmask.log
 ```
 |Type          | Number of elments | Length occupied | Percentage of sequence|
 |--------------|-------------------|-----------------|-----------------------|
@@ -105,7 +117,8 @@ RepeatMasker -pa 30 -a -e ncbi -dir ${output_dir}/04_unknown_out -nolow -lib $un
 ```
 cat ${output_dir}/01_simple_out/${assembly%.fasta}.simple_mask.cat.gz ${output_dir}/02_viridiplantae_out/${assembly%.fasta}.viridiplantae_mask.cat.gz ${output_dir}/03_known_out/${assembly%.fasta}.known_mask.cat.gz ${output_dir}/04_unknown_out/${assembly%.fasta}.unknown_mask.cat.gz > ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.cat.gz
 
-ProcessRepeats -a -species viridiplantae ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.cat.gz 2>&1 | tee ${output_dir}/logs/05_fullmask.log
+ProcessRepeats -a -species viridiplantae ${output_dir}/05_full_out/${assembly%.fasta}.full_mask.cat.gz 2>&1 \
+| tee ${output_dir}/logs/05_fullmask.log
 ```
 |Type          | Number of elments | Length occupied | Percentage of sequence|
 |--------------|-------------------|-----------------|-----------------------|
@@ -255,11 +268,14 @@ cd ..
 hmm-assembler.pl genome params > ${assembly}_Round1.hmm
 # Obtain sequences for training augustus
 samtools faidx $assembly
-awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff | while read rna; do
+awk -v OFS="\t" '{if ($3 == "mRNA") print $1, $4, $5 }' Round1_maker.gff \
+| while read rna; do
   scaffold=`echo ${rna} | awk '{ print $1 }'`
   end=`cat ppa_v1.asm.fa.fai | awk -v scaffold="${scaffold}" -v OFS="\t" '{ if ($1 == scaffold) print $2 }'`
-  echo ${rna} | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'
-done | bedtools getfasta -fi $assembly -bed - -fo ${assembly}_Round1_transcripts1000.fasta
+  echo ${rna} \
+  | awk -v end="${end}" -v OFS="\t" '{ if ($2 < 1000 && (end - $3) < 1000) print $1, "0", end; else if ((end - $3) < 1000) print $1, "0", end; else if ($2 < 1000) print $1, "0", $3+1000; else print $1, $2-1000, $3+1000 }'
+done \
+| bedtools getfasta -fi $assembly -bed - -fo ${assembly}_Round1_transcripts1000.fasta
 # Train Augustus, first time
 busco -i ${assembly}_Round1_transcripts1000.fasta -o ${assembly}_Round1_maker -l embryophyta_odb10 -m genome -c $threads --long --augustus_species arabidopsis --tar --augustus_parameters=--progress=true
 mkdir /opt/augustus/config/species/${assembly}_Round1_maker
@@ -268,9 +284,12 @@ cp ${assembly}_Round1_maker* /opt/augustus/config/species/${assembly}_Round1_mak
 
 ```
 # Get est, altest and protein alignments
-cat ${assembly}_Round1_maker.gff | grep -P "\test2genome" > ${assembly}_Round1_maker.est2genome.gff
-cat ${assembly}_Round1_maker.gff | grep -P "\tcdna2genome" > ${assembly}_Round1_maker.cdna2genome.gff
-cat ${assembly}_Round1_maker.gff | grep -P "\tprotein2genome" > ${assembly}_Round1_maker.protein2genome.gff
+cat ${assembly}_Round1_maker.gff \
+| grep -P "\test2genome" > ${assembly}_Round1_maker.est2genome.gff
+cat ${assembly}_Round1_maker.gff \
+| grep -P "\tcdna2genome" > ${assembly}_Round1_maker.cdna2genome.gff
+cat ${assembly}_Round1_maker.gff \
+| grep -P "\tprotein2genome" > ${assembly}_Round1_maker.protein2genome.gff
 ```
 Perform a second round turning off est2genome and protein2genome. Add paths to trained models and alignment files. Retrieve sequences, gff and training files as described above.  
 |Results |C:86.5%[S:83.8%,D:2.7%],F:4.8%,M:8.7%,n:1614|
@@ -299,17 +318,40 @@ protein_fasta="/path/to/proteins"
 transcript_fasta="/path/to/transcripts"
 gff_file="/path/to/gff"
 seqkit grep -v --by-seq -p "X" $protein_fasta > ${protein_fasta%.fasta}.nomasked.fasta
-seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 | seqkit grep -r -n -f - $transcript_fasta > ${transcript_fasta%.fasta}.nomasked.fasta
-seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta | cut -f1 | cut -d' ' -f1 > remove_names.txt
-cat remove_names.txt | grep -v -f - $gff_file > ${gff_file%.gff}.filtered1.gff
-cat remove_names.txt | cut -d'-' -f1-5 | grep -f - ${gff_file%.gff}.filtered1.gff | grep -P "\tmRNA\t" | cut -f9 | sed 's/Parent=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | grep -v -f - remove_names.txt | cut -d'-' -f1-5 | sed 's/$/;/' | grep -v -f - ${gff_file%.gff}.filtered1.gff > ${gff_file%.gff}.filtered2.gff
+seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta \
+| cut -f1 \
+| cut -d' ' -f1 \
+| seqkit grep -r -n -f - $transcript_fasta > ${transcript_fasta%.fasta}.nomasked.fasta
+seqkit fx2tab ${protein_fasta%.fasta}.nomasked.fasta \
+| cut -f1 \
+| cut -d' ' -f1 > remove_names.txt
+cat remove_names.txt \
+| grep -v -f - $gff_file > ${gff_file%.gff}.filtered1.gff
+cat remove_names.txt \
+| cut -d'-' -f1-5 \
+| grep -f - ${gff_file%.gff}.filtered1.gff \
+| grep -P "\tmRNA\t" \
+| cut -f9 \
+| sed 's/Parent=/\t/' \
+| cut -f2 \
+| cut -d';' -f1 \
+| sort \
+| uniq \
+| grep -v -f - remove_names.txt \
+| cut -d'-' -f1-5 \
+| sed 's/$/;/' \
+| grep -v -f - ${gff_file%.gff}.filtered1.gff > ${gff_file%.gff}.filtered2.gff
 
 # Get predicted-only gene models without masked regions
 non_overlapping_proteins="/path/to/predictions"
 seqkit grep -v --by-seq -p "X" $non_overlapping_proteins > ${non_overlapping_proteins}.nomasked.fasta
 # Identify predicted-only gene models with Pfam domains
 interproscan.sh -appl PfamA -iprlookup -goterms -f tsv -i ${non_overlapping_proteins}.nomasked.fasta
-cut -f1 ${non_overlapping_proteins}.nomasked.fasta.tsv | sort | uniq | sed 's/processed/abinit/' | grep -f - $gff_file > ${gff_file%.gff}.predicted_wdom.gff
+cut -f1 ${non_overlapping_proteins}.nomasked.fasta.tsv \
+| sort \
+| uniq \
+| sed 's/processed/abinit/' \
+| grep -f - $gff_file > ${gff_file%.gff}.predicted_wdom.gff
 ```
 Run an additional maker run only to format the predicted gene models with domains. Only input pred_gff and turn on keep_preds. Retrieve sequences and gff as described above.
 ```
@@ -346,9 +388,11 @@ uniprot_db="/path/to/uniprot_db"
 makeblastdb -in $uniprot_db -input_type fasta -dbtype prot
 blastp -db $uniprot_db -query ${protein_fasta%.fasta}.merged.fasta -out maker2uni.blastp -evalue .000001 -outfmt 6 -num_alignments 1 -seg yes -soft_masking true -lcase_masking -max_hsps 1 -num_threads $threads
 maker_functional_fasta $uniprot_db maker2uni.blastp ${transcript_fasta%.fasta}.merged.fasta > ${transcript_fasta%.fasta}.merged.blast.fasta
-seqkit fx2tab ${transcript_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit tab2fx > ${transcript_fasta%.fasta}.merged.sorted.blast.fasta
+seqkit fx2tab ${transcript_fasta%.fasta}.merged.blast.fasta \
+| sort -k1,1 seqkit tab2fx > ${transcript_fasta%.fasta}.merged.sorted.blast.fasta
 maker_functional_fasta $uniprot_db maker2uni.blastp ${protein_fasta%.fasta}.merged.fasta > ${protein_fasta%.fasta}.merged.blast.fasta
-seqkit fx2tab ${protein_fasta%.fasta}.merged.blast.fasta | sort -k1,1 seqkit tab2fx > ${protein_fasta%.fasta}.merged.sorted.blast.fasta
+seqkit fx2tab ${protein_fasta%.fasta}.merged.blast.fasta \
+| sort -k1,1 seqkit tab2fx > ${protein_fasta%.fasta}.merged.sorted.blast.fasta
 maker_functional_gff $uniprot_db maker2uni.blastp ${gff_file%.gff}.merged.sorted.gff > ${gff_file%.gff}.merged.sorted.blast.gff
 
 # InterPro functional annotation
@@ -361,19 +405,41 @@ emapper.py -i ${protein_fasta%.fasta}.merged.sorted.blast.fasta --output_dir EM_
 To evaluate the annotation, get some statistics and also isolate gffs to visualize with IGV.
 ```
 QIfile="/path/to/QI_metrics"
-awk '$2==0 && $9==0' $QIfile | wc -l
-awk '$2>0 && $9>0' $QIfile | wc -l
-awk '$2>0' $QIfile | wc -l
-awk '$9>0' $QIfile | wc -l
-cut -f2 $QIfile | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-cut -f9 $QIfile | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-awk '$4>0' $QIfile | wc -l
-awk '$5>0' $QIfile | wc -l
-awk '$4>0' $QIfile | cut -f4 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-awk '$5>0' $QIfile | cut -f5 | awk '$1>0' | awk '{s+=$0}END{print s/NR}'
-awk '$8>1' $QIfile | wc -l
-awk '$8>1' $QIfile | awk '$3>0' | wc -l
-awk '$8>1' $QIfile | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
+awk '$2==0 && $9==0' $QIfile 
+| wc -l
+awk '$2>0 && $9>0' $QIfile \
+| wc -l
+awk '$2>0' $QIfile \
+| wc -l
+awk '$9>0' $QIfile \
+| wc -l
+cut -f2 $QIfile \
+| awk '$1>0' \
+| awk '{s+=$0}END{print s/NR}'
+cut -f9 $QIfile \
+| awk '$1>0' \
+| awk '{s+=$0}END{print s/NR}'
+awk '$4>0' $QIfile \
+| wc -l
+awk '$5>0' $QIfile \
+| wc -l
+awk '$4>0' $QIfile \
+| cut -f4 \
+| awk '$1>0' \
+| awk '{s+=$0}END{print s/NR}'
+awk '$5>0' $QIfile \
+| cut -f5 \
+| awk '$1>0' \
+| awk '{s+=$0}END{print s/NR}'
+awk '$8>1' $QIfile \
+| wc -l
+awk '$8>1' $QIfile \
+| awk '$3>0' \
+| wc -l
+awk '$8>1' $QIfile \
+| awk '$3>0' \
+| cut -f3 \
+| awk '{s+=$0}END{print s/NR}'
 ```
 |Description | All|
 |------------|----|
@@ -393,9 +459,18 @@ awk '$8>1' $QIfile | awk '$3>0' | cut -f3 | awk '{s+=$0}END{print s/NR}'
 ```
 ## Functional annotation statistics
 GFFfile=2024_Algarrobo_rnd6.genes.maker.ipr.blast.emapper.decorated.gff
-cut -f1 $Interpro_output | sort | uniq | wc -l
-grep -P "\tmRNA" $GFFfile | cut -f9 | grep -v "Note=Protein of unknown function" | wc -l
-grep -P "\tmRNA" $GFFfile | cut -f9 | grep "em_target" | wc -l
+cut -f1 $Interpro_output \
+| sort \
+| uniq \
+| wc -l
+grep -P "\tmRNA" $GFFfile \
+| cut -f9 \
+| grep -v "Note=Protein of unknown function" \
+| wc -l
+grep -P "\tmRNA" $GFFfile \
+| cut -f9 \
+| grep "em_target" \
+| wc -l
 ```
 |Description | All|
 |------------|----|
@@ -403,14 +478,32 @@ grep -P "\tmRNA" $GFFfile | cut -f9 | grep "em_target" | wc -l
 |Gene models annotated with SwissProt:|19,571|
 |Gene models annotated with EggNOG:|23,818|
 ```
-cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -d'#' -f2 | cut -d';' -f1 | grep -v "None" | wc -l
+cat $GFFfile \
+| grep -P "\tmRNA" \
+| grep "em_COG" \
+| sed 's/em_COG_cat=/#/' \
+| cut -d'#' -f2 \
+| cut -d';' -f1 \
+| grep -v "None" \
+| wc -l
 ```
 |Description | All|
 |------------|----|
 |Gene models with COG categories:|22,440|
 ```
 # Get list of COG categories for all gene models:
-cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -d'#' -f2 | cut -d';' -f1 | grep -v "None" | grep -o . | sort | uniq -c | sort -rn | head
+cat $GFFfile \
+| grep -P "\tmRNA" \
+| grep "em_COG" \
+| sed 's/em_COG_cat=/#/' \
+| cut -d'#' -f2 \
+| cut -d';' -f1 \
+| grep -v "None" \
+| grep -o . \
+| sort \
+| uniq -c \
+| sort -rn \
+| head
 ```
 |n      | COG category|
 |-------|-------------|
@@ -426,7 +519,20 @@ cat $GFFfile | grep -P "\tmRNA" | grep "em_COG" | sed 's/em_COG_cat=/#/' | cut -
 |    743| A|
 ```
 # Get matches to SwissProt proteins:
-grep -P "\tmRNA\t" $GFFfile | grep "Note=Similar to" | cut -f9 | sed 's/Note=/#/' | cut -d'#' -f2 | cut -d';' -f1 | sed 's/(Fragment/(fragment/' | sed 's/([A-Z][a-z][a-z]/\t/' | cut -f2 | cut -d')' -f1 | sort | uniq -c | sort -rn | head
+grep -P "\tmRNA\t" $GFFfile \
+| grep "Note=Similar to" \
+| cut -f9 \
+| sed 's/Note=/#/' \
+| cut -d'#' -f2 \
+| cut -d';' -f1 \
+| sed 's/(Fragment/(fragment/' \
+| sed 's/([A-Z][a-z][a-z]/\t/' \
+| cut -f2 \
+| cut -d')' -f1 \
+| sort \
+| uniq -c \
+| sort -rn \
+| head
 ```
 |n      | BLAST sp. match|
 |-------|----------------|
@@ -442,7 +548,16 @@ grep -P "\tmRNA\t" $GFFfile | grep "Note=Similar to" | cut -f9 | sed 's/Note=/#/
 |     87| Petunia hybrida|
 ```
 # Get KEGG pathway list for all gene models
-grep -P "\tmRNA" $GFFfile | grep "em_KEGG_Pathway" | sed 's/em_KEGG_Pathway=/\t/' | cut -f10 | cut -d';' -f1 | sed 's/n/\n/g' | sort | uniq -c | sort -rn | head
+grep -P "\tmRNA" $GFFfile \
+| grep "em_KEGG_Pathway" \
+| sed 's/em_KEGG_Pathway=/\t/' \
+| cut -f10 \
+| cut -d';' -f1 \
+| sed 's/n/\n/g' \
+| sort \
+| uniq -c \
+| sort -rn \
+| head
 ```
 |n       | KEGG pathway list|
 |--------|------------------|
@@ -458,7 +573,14 @@ grep -P "\tmRNA" $GFFfile | grep "em_KEGG_Pathway" | sed 's/em_KEGG_Pathway=/\t/
 |     89 |ko04144,map04144|
 ```
 # Get PFAM list for all gene models
-cut -f1,5 $Interpro_output | sort | uniq | cut -f2 | sort | uniq -c | sort -rn | head
+cut -f1,5 $Interpro_output \
+| sort \
+| uniq \
+| cut -f2 \
+| sort \
+| uniq -c \
+| sort -rn \
+| head
 ```
 |n      | PFAM   |
 |-------|--------|
@@ -473,18 +595,83 @@ cut -f1,5 $Interpro_output | sort | uniq | cut -f2 | sort | uniq -c | sort -rn |
 |    217| PF13639|
 |    207| PF00249|
 ```
-grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase" | wc -l
-grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep -w "Pkinase_Tyr" | wc -l
-grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "LRR" | wc -l
-grep -P "\tmRNA" $GFFfile | grep "em_PFAMs=" | sed 's/em_PFAMs=/\t/' | cut -f10 | cut -d';' -f1 | grep "PPR" | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map00710" | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map00710" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-grep -P "\tmRNA" $GFFfile | grep "map01110" | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map00940" | grep -v "map01110" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map04075" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map04626" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
-grep -P "\tmRNA\t" $GFFfile | grep "map04016" | cut -f9 | cut -d'_' -f1,2 | sort | uniq | wc -l
+grep -P "\tmRNA" $GFFfile \
+| grep "em_PFAMs=" \
+| sed 's/em_PFAMs=/\t/' \
+| cut -f10 \
+| cut -d';' -f1 \
+| grep -w "Pkinase" \
+| wc -l
+grep -P "\tmRNA" $GFFfile \
+| grep "em_PFAMs=" \
+| sed 's/em_PFAMs=/\t/' \
+| cut -f10 \
+| cut -d';' -f1 \
+| grep -w "Pkinase_Tyr" \
+| wc -l
+grep -P "\tmRNA" $GFFfile \
+| grep "em_PFAMs=" \
+| sed 's/em_PFAMs=/\t/' \
+| cut -f10 \
+| cut -d';' -f1 \
+| grep "LRR" \
+| wc -l
+grep -P "\tmRNA" $GFFfile \
+| grep "em_PFAMs=" \
+| sed 's/em_PFAMs=/\t/' \
+| cut -f10 \
+| cut -d';' -f1 \
+| grep "PPR" \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map00710" \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map00710" \
+| cut -f9 \
+| cut -d'_' -f1,2 \
+| sort \
+| uniq \
+| wc -l
+grep -P "\tmRNA" $GFFfile \
+| grep "map01110" \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map01110" \
+| cut -f9 \
+| cut -d'_' -f1,2 \
+| sort \
+| uniq \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map00940" \
+| grep -v "map01110" \
+| cut -f9 \
+| cut -d'_' -f1,2 \
+| sort \
+| uniq \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map04075" \
+| cut -f9 \
+| cut -d'_' -f1,2 \
+| sort \
+| uniq \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map04626" \
+| cut -f9 \
+| cut -d'_' -f1,2 \
+| sort \
+| uniq \
+| wc -l
+grep -P "\tmRNA\t" $GFFfile \
+| grep "map04016" \
+| cut -f9 \
+| cut -d'_' -f1,2 \
+| sort \
+| uniq \
+| wc -l
 ```
 |Description | All|
 |------------|----|
