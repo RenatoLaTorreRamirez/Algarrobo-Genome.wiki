@@ -66,20 +66,41 @@ gunzip Vitis_vinifera.gff.gz
 pep_file="/path/to/protein_genomic"
 gff_file="/path/to/gff"
 
-grep -v "#" $gff_file | grep "protein_coding" | cut -f9 | sed 's/Name=/\t/' | cut -f2 | cut -d';' -f1 | grep -f - $gff_file > PCG_$gff_file
+grep -v "#" $gff_file \
+| grep "protein_coding" \
+| cut -f9 \
+| sed 's/Name=/\t/' \
+| cut -f2 \
+| cut -d';' -f1 \
+| grep -f - $gff_file > PCG_$gff_file
 
 # Generate bed file for primary transcripts
 python3 -m jcvi.formats.gff bed --type=mRNA --key=Parent --primary_only PCG_$gff_file -o PCG_${gff_file%gff}bed
 
 # Catch protein sequences with bed names
-cut -f4 PCG_${gff_file%gff}bed | grep -f - PCG_$gff_file | grep -P "\tCDS" | cut -f9 | sed 's/protein_id=/\t/' | cut -f2 | cut -d';' -f1 | sort | uniq | seqkit grep -f - $pep_file > PCG_${gff_file%gff}pep
+cut -f4 PCG_${gff_file%gff}bed \
+| grep -f - PCG_$gff_file \
+| grep -P "\tCDS" \
+| cut -f9 \
+| sed 's/protein_id=/\t/' \
+| cut -f2 \
+| cut -d';' -f1 \
+| sort \
+| uniq \
+| seqkit grep -f - $pep_file > PCG_${gff_file%gff}pep
 ```
 ### For data from Ensembl
 ```
 pep_file="/path/to/protein_genomic"
 gff_file="/path/to/gff"
 
-grep -v "#" $gff_file | grep "protein_coding" | cut -f9 | sed 's/Name=/\t/' | cut -f2 | cut -d';' -f1 | grep -f - $gff_file > PCG_$gff_file
+grep -v "#" $gff_file \
+| grep "protein_coding" \
+| cut -f9 \
+| sed 's/Name=/\t/' \
+| cut -f2 \
+| cut -d';' -f1 \
+| grep -f - $gff_file > PCG_$gff_file
 
 # Catch canonical transcripts (representatives)
 grep -v "coding;transcript" PCG_$gff_file > PCG_${gff_file%.gff}canonical.gff
@@ -88,7 +109,9 @@ grep -v "coding;transcript" PCG_$gff_file > PCG_${gff_file%.gff}canonical.gff
 python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_${gff_file%.gff}canonical.gff -o PCG_${gff_file%.gff}canonical.bed
 
 # Catch peptide sequences with matching names in bed files
-cut -f4 PCG_${gff_file%.gff}canonical.bed | sed 's/transcript://' | seqkit grep -f - $pep_file > PCG_${gff_file%gff}pep
+cut -f4 PCG_${gff_file%.gff}canonical.bed \
+| sed 's/transcript://' \
+| seqkit grep -f - $pep_file > PCG_${gff_file%gff}pep
 ```
 
 ### For Neltuma pallida
@@ -97,10 +120,24 @@ protein_file="/path/to/proteins"
 transcript_file="/path/to/transcripts"
 gff_file="/path/to/gff"
 
-grep ">" $protein_file | cut -d' ' -f1 | sed 's/>//' > NP_transcript.names
-cut -d'_' -f1,2 NP_transcript.names | sort | uniq > NP_genes.names
-grep ">" $protein_file | sed 's/QI:/\t/' | cut -f2 | sed 's/|/\t/g' | paste NP_transcript.names - > NP_QImetrics.txt
-while read gene; do grep $gene NP_QImetrics.txt | sort -k10,10 -rn | cut -f1 | head -n1 >> NP_longesttranscript.txt; echo $gene; done < NP_genes.names
+grep ">" $protein_file \
+| cut -d' ' -f1 \
+| sed 's/>//' > NP_transcript.names
+cut -d'_' -f1,2 NP_transcript.names \
+| sort \
+| uniq > NP_genes.names
+grep ">" $protein_file \
+| sed 's/QI:/\t/' \
+| cut -f2 \
+| sed 's/|/\t/g' \
+| paste NP_transcript.names - > NP_QImetrics.txt
+while read gene; do
+  grep $gene NP_QImetrics.txt \
+  | sort -k10,10 -rn \
+  | cut -f1 \
+  | head -n1 >> NP_longesttranscript.txt;
+  echo $gene;
+done < NP_genes.names
 seqkit grep -f NP_longesttranscript.txt $protein_file > PCG_${gff_file%gff}pep
 seqkit grep -f NP_longesttranscript.txt $transcript_file > PCG_${gff_file%gff}dna
 grep -f NP_longesttranscript.txt $gff_file > PCG_$gff_file
@@ -112,9 +149,14 @@ python3 -m jcvi.formats.gff bed --type=mRNA --primary_only PCG_$gff_file -o PCG_
 threads=30
 orthofinder -t $threads -a $threads -f .ls
 for SCgene in *.fa; do mafft --quiet $SCgene > ${SCgene%.fa}.aligned.fa; done
-for SCgene in *.aligned.fa; do seqkit fx2tab $SCgene | cut -f2 > ${SCgene%.fa}.seq.tab; done
-seqkit fx2tab  `ls | head -n1` | cut -f1 > zHeaders.txt
-paste *.seq.tab | sed 's/\t//g' | paste zHeaders.txt - | seqkit tab2fx > SCgenes.merged.fa
+for SCgene in *.aligned.fa; do seqkit fx2tab $SCgene \
+| cut -f2 > ${SCgene%.fa}.seq.tab; done
+seqkit fx2tab  `ls | head -n1` \
+| cut -f1 > zHeaders.txt
+paste *.seq.tab \
+| sed 's/\t//g' \
+| paste zHeaders.txt - \
+| seqkit tab2fx > SCgenes.merged.fa
 trimal -in SCgenes.merged.fa -out SCgenes.merged.trimed.fa -automated1
 modeltest-ng -p 30 -d aa -i SCgenes.merged.trimed.fa -t ml
 raxml-ng --all --msa SCgenes.merged.trimed.fa --model JTT+I+G4+F --prefix SCG --threads 30 --seed 1 --tree pars{10} --bs-trees 100 --outgroup Vitis_vinifera
@@ -178,8 +220,7 @@ IDs of nodes:(((Bauhinia_variegata<1>,((Medicago_truncatula<2>,Glycine_max<3>)<1
 |Decrease|405|5027|1009|7002|2340|277|944|1933|3498|760|815|4149|634|1568|584|4166|
 ```
 printf "Sp\tOG\tCopies\n"
-for i in $(seq 2 18);
-  do
+for i in $(seq 2 18); do
   a=$(cut -f $i results/Base_count.tab | head -n1);
   b=$(cut -f $i results/Base_count.tab | sed '1d' | awk '$1 > 0' | wc -l);
   c=$(cut -f $i results/Base_count.tab | sed '1d' | awk '{s+=$1}END{print s}');
@@ -209,12 +250,11 @@ done
 cafeplotter_output="/path/to/result_summary.tsv"
 # Count changes significant at 0.05
 printf "Sp\tSign\tSigExp\tSigCon\tExp\tCont\tNoChange\n"
-while read line;
-  do
-  a=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l); \
-  b=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l); \
-  c=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l); \
-  printf "$line\t$a\t$b\t$c\n"; \
+while read line; do
+  a=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | wc -l);
+  b=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 > 0' | wc -l);
+  c=$(cat $cafeplotter_output | awk -v sp=$line '$2 == sp' | awk '$5 < 0.05' | awk '$4 < 0' | wc -l);
+  printf "$line\t$a\t$b\t$c\n";
 done < <(cat $cafeplotter_output | sed '1d' | cut -f2 | sort | uniq)
 ```
 |Sp     | Sig   | SigExp | SigCon |
@@ -238,17 +278,70 @@ done < <(cat $cafeplotter_output | sed '1d' | cut -f2 | sort | uniq)
 
 ```
 cd results
-sed '1d' Base_branch_probabilities.tab | awk '$17 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$17 >= 0' | cut -f1 > 16SigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 < 0' | cut -f1 | grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 < 0' | cut -f1 | grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$18 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$18 >= 0' | cut -f1 > 17SigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 < 0' | cut -f1 | grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$6 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$6 >= 0' | cut -f1 > NpalSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$5 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$5 >= 0' | cut -f1 > NalbSigExpanded.txt
-sed '1d' Base_branch_probabilities.tab | awk '$7 <= 0.05' | cut -f1 | grep -f - Base_change.tab | awk '$7 >= 0' | cut -f1 > PcinSigExpanded.txt
-cat 16Sig17noSigNpalnoSigExpanded.txt 17SigNpalnoSigExpanded.txt NpalSigExpanded.txt | sort | uniq > Prosopis_Expanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$17 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$17 >= 0' \
+| cut -f1 > 16SigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$18 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$18 < 0' \
+| cut -f1 \
+| grep -vf - 16SigExpanded.txt > 16Sig17noSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$5 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$5 < 0' \
+| cut -f1 \
+| grep -vf - 16Sig17noSigExpanded.txt > 16Sig17noSigNpalnoSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$18 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$18 >= 0' \
+| cut -f1 > 17SigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$6 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$6 < 0' \
+| cut -f1 \
+| grep -vf - 17SigExpanded.txt > 17SigNpalnoSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$6 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$6 >= 0' \
+| cut -f1 > NpalSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$5 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$5 >= 0' \
+| cut -f1 > NalbSigExpanded.txt
+sed '1d' Base_branch_probabilities.tab \
+| awk '$7 <= 0.05' \
+| cut -f1 \
+| grep -f - Base_change.tab \
+| awk '$7 >= 0' \
+| cut -f1 > PcinSigExpanded.txt
+cat 16Sig17noSigNpalnoSigExpanded.txt 17SigNpalnoSigExpanded.txt NpalSigExpanded.txt \
+| sort \
+| uniq > Prosopis_Expanded.txt
 
-for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | cut -f1,$i | grep -Pv "\t$" > N0_${species}.txt; number=$(wc -l N0_${species}.txt | cut -d' ' -f1); copies=$(cut -f2 N0_${species}.txt | sed 's/, /\n/g' | sort | uniq | wc -l); printf "$species\t$number\t$copies\n"; done
+for i in {4..12}; do
+  species=$(cut -f $i N0.tsv | head -n1);
+  sed '1d' N0.tsv \
+  | cut -f1,$i \
+  | grep -Pv "\t$" > N0_${species}.txt;
+  number=$(wc -l N0_${species}.txt | cut -d' ' -f1);
+  copies=$(cut -f2 N0_${species}.txt | sed 's/, /\n/g' | sort | uniq | wc -l);
+  printf "$species\t$number\t$copies\n";
+done
 ```
 |Species  | OGs| Copies|
 |---------|----|-------|
@@ -262,17 +355,30 @@ for i in {4..12}; do species=$(cut -f $i N0.tsv | head -n1); sed '1d' N0.tsv | c
 |Senna_tora|17458|36773|
 |Vitis_vinifera|19147|30995|
 ```
-cat N0_Bauhinia_variegata.txt N0_Glycine_max.txt N0_Medicago_truncatula.txt N0_Prunus_persica.txt N0_Senna_tora.txt N0_Vitis_vinifera.txt | cut -f1 | sort | uniq | grep -v -f - N0_Neltuma_pallida.txt > N0_OtherAbsNpalPres.txt
+cat N0_Bauhinia_variegata.txt N0_Glycine_max.txt N0_Medicago_truncatula.txt N0_Prunus_persica.txt N0_Senna_tora.txt N0_Vitis_vinifera.txt \
+| cut -f1 \
+| sort \
+| uniq \
+| grep -v -f - N0_Neltuma_pallida.txt > N0_OtherAbsNpalPres.txt
 ```
 Get OG and CAFE p values to paste to GFF
 ```
 gff_file="/path/to/gff"
 
-cut -f1 Prosopis_Expanded.txt | grep -f - N0.tsv | cut -f 8 | sed 's/, /\n/g' | cut -d'_' -f1,2 | awk 'NF' | grep -f - $gff_file | grep -P "\tmRNA\t" > Prosopis_Expanded_genes.gff
-grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | awk 'NF' > Prosopis_Expanded_gene_names.txt
+cut -f1 Prosopis_Expanded.txt \
+| grep -f - N0.tsv \
+| cut -f 8 \
+| sed 's/, /\n/g' \
+| cut -d'_' -f1,2 \
+| awk 'NF' \
+| grep -f - $gff_file \
+| grep -P "\tmRNA\t" > Prosopis_Expanded_genes.gff
+grep -f Prosopis_Expanded.txt N0.tsv \
+| cut -f8 \
+| sed 's/, /\n/g' \
+| awk 'NF' > Prosopis_Expanded_gene_names.txt
 
-while read line;
-  do
+while read line; do
   a=$(echo $line | cut -d'_' -f1,2 | grep -f - N0.tsv | cut -f1);
   b=$(grep $a Base_family_results.txt | cut -f2);
   c=$(grep $a Base_branch_probabilities.tab | cut -f17);
@@ -287,16 +393,46 @@ while read line;
   printf "$line\t$a\t$b\t$c\t$d\t$e\t$f\t$g\t$h\t$i\t$j\t$k\n";
 done < Prosopis_Expanded_gene_names.txt > Prosopis_Expanded_gene_info.txt
 
-while read line; do gene=$(echo $line | cut -d' ' -f9 | cut -d';' -f1 | sed 's/ID=//' | cut -d'_' -f1,2); newline=$(grep $gene Prosopis_Expanded_gene_info.txt); echo -e "$newline\t$line" ; done < Prosopis_Expanded_genes.gff > Prosopis_Expanded_genes_merged.gff
+while read line; do
+  gene=$(echo $line | cut -d' ' -f9 | cut -d';' -f1 | sed 's/ID=//' | cut -d'_' -f1,2);
+  newline=$(grep $gene Prosopis_Expanded_gene_info.txt);
+  echo -e "$newline\t$line";
+done < Prosopis_Expanded_genes.gff > Prosopis_Expanded_genes_merged.gff
 ```
 ## Enrichment analysis
 ```
-grep -f NP_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | cut -d';' -f1 | sed 's/ID=//' > Allgene_name.txt
-grep -f NP_longesttranscript.txt $gff_file | grep -P "\tmRNA\t" | cut -f9 | grep "em_GOs=GO" | sed 's/em_GOs=GO/\tGO/' | cut -f2 | sed 's/,GO/, GO/g' | cut -d';' -f1 > Allgene_terms.txt
+grep -f NP_longesttranscript.txt $gff_file \
+| grep -P "\tmRNA\t" \
+| cut -f9 \
+| grep "em_GOs=GO" \
+| cut -d';' -f1 \
+| sed 's/ID=//' > Allgene_name.txt
+grep -f NP_longesttranscript.txt $gff_file \
+| grep -P "\tmRNA\t" \
+| cut -f9 \
+| grep "em_GOs=GO" \
+| sed 's/em_GOs=GO/\tGO/' \
+| cut -f2 \
+| sed 's/,GO/, GO/g' \
+| cut -d';' -f1 > Allgene_terms.txt
 paste Allgene_name.txt Allgene_terms.txt > Allgene_nameterms.txt
-cat NpalSigExpanded.txt | cut -f1 | grep -f - N0.tsv | cut -f 8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt
-cat Npal_Only.txt | grep -f - N0.tsv  | cut -f8 | sed 's/, /\n/g' | sort | grep -f - Allgene_nameterms.txt > Npal_Only_Expanded_geneterms.txt #Got list of sig expanded families only for Npal based on manual comparisons (venn diagram)
-grep -f Prosopis_Expanded.txt N0.tsv | cut -f8 | sed 's/, /\n/g' | sort | awk 'NF' | grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
+cut -f1 NpalSigExpanded.txt \
+| grep -f - N0.tsv \
+| cut -f 8 \
+| sed 's/, /\n/g' \
+| sort \
+| grep -f - Allgene_nameterms.txt > Expanded_geneterms.txt
+grep -f Npal_Only.txt N0.tsv \
+| cut -f8 \
+| sed 's/, /\n/g' \
+| sort \
+| grep -f - Allgene_nameterms.txt > Npal_Only_Expanded_geneterms.txt #Got list of sig expanded families only for Npal based on manual comparisons (venn diagram)
+grep -f Prosopis_Expanded.txt N0.tsv \
+| cut -f8 \
+| sed 's/, /\n/g' \
+| sort \
+| awk 'NF' \
+| grep -f - Allgene_nameterms.txt > Prosopis_Expanded_geneterms.txt
 
 # In R, make the analysis using fisher exact test and weight01 algorithm with 4-TopGO_analysis.R
 ```
@@ -463,16 +599,16 @@ Chr13,#481c6e
 Chr14,#440154
 ```
 sed -i 's/,/\t/' Colors.txt
-while read line;
-do
+while read line; do
   DUM=$(echo $line | cut -d' ' -f1 | grep -f - PCG_Npal.bed | cut -f1 | grep -w -f - Colors.txt | cut -f2);
-  echo $line | sed 's/^/'"$DUM"'*/';
+  echo $line \
+  | sed 's/^/'"$DUM"'*/';
 done < PCG_Npal.PCG_Vvin_canonical.anchors.simple >> PCG_Npal.PCG_Vvin_canonical.anchors.simple.col
 
-while read line;
-do
+while read line; do
   DUM=$(echo $line | cut -d' ' -f1 | grep -f - PCG_Npal.bed | cut -f1 | grep -w -f - Colors.txt | cut -f2);
-  echo $line | sed 's/^/'"$DUM"'*/';
+  echo $line \
+  | sed 's/^/'"$DUM"'*/';
 done < PCG_Npal.PCG_Gmax_canonical.anchors.simple >> PCG_Npal.PCG_Gmax_canonical.anchors.simple.col
 ```
 Create seqids and layout files, chromosomes were rearranged based on visual inspection
@@ -498,8 +634,10 @@ python3 -m jcvi.graphics.karyotype seqids_Vvin.Npal.Gmax.col.txt layout_Vvin.Npa
 ### Genome Statistics
 ```
 gff_file="/path/to/gff"
-grep -P "\tmaker\t" $gff_file | grep -P "^Chr" > ${gff_file%.gff}_Chr.gff
-grep -P "\tmaker\t" $gff_file | grep -v -P "^Chr" > ${gff_file%.gff}_scf.gff
+grep -P "\tmaker\t" $gff_file \
+| grep -P "^Chr" > ${gff_file%.gff}_Chr.gff
+grep -P "\tmaker\t" $gff_file \
+| grep -v -P "^Chr" > ${gff_file%.gff}_scf.gff
 genestats.pl ${gff_file%.gff}_Chr.gff > ${gff_file%.gff}_Chr.stats
 genestats.pl ${gff_file%.gff}_scf.gff > ${gff_file%.gff}_scf.stats
 cat ${gff_file%.gff}_Chr.stats ${gff_file%.gff}_scf.stats > ${gff_file%.gff}_All.stats
@@ -507,19 +645,22 @@ segment="Chr scf All"
 
 printf "Segment\tLength\tGene_number\tAvg_Gene_length\tTranscript_number\tAvg_transcript_length\tAvg_CDS_length\tAvg_exon_number\tAvg_exon_length\tAvg_intron_length\n"
 for segment in $segment; do
-if [ "$segment" == "All" ]; then
-Length=$(grep -P "\tcontig\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}'); 
-Avg_Gene_length=$(grep -P "\tgene\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s/NR}'); else
-Length=$(grep -P "\tcontig\t" $gff_file | grep -P "^$segment" - | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}');
-Avg_Gene_length=$(grep -P "\tgene\t" $gff_file | grep -P "^$segment" | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s/NR}'); fi
-Gene_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | cut -d'_' -f1,2 | sort | uniq | wc -l)
-Transcript_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | sort | uniq | wc -l)
-Avg_transcript_length=$(cut -f2 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
-Avg_CDS_length=$(cut -f8 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
-Avg_exon_number=$(cut -f3 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}')
-Avg_exon_length=$(awk '$3>0' ${gff_file%.gff}_${segment}.stats | awk '{print $4/$3}' | awk '{s+=$0} END {print s/NR}')
-Avg_intron_length=$(awk '$5>0' ${gff_file%.gff}_${segment}.stats | awk '{print $6/$5}' | awk '{s+=$0} END {print s/NR}')
-printf "$segment\t$Length\t$Gene_number\t$Avg_Gene_length\t$Transcript_number\t$Avg_transcript_length\t$Avg_CDS_length\t$Avg_exon_number\t$Avg_exon_length\t$Avg_intron_length\n"; done
+  if [ "$segment" == "All" ]; then
+    Length=$(grep -P "\tcontig\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}');
+    Avg_Gene_length=$(grep -P "\tgene\t" $gff_file | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s/NR}');
+  else
+    Length=$(grep -P "\tcontig\t" $gff_file | grep -P "^$segment" - | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s}');
+    Avg_Gene_length=$(grep -P "\tgene\t" $gff_file | grep -P "^$segment" | awk '{print $5-$4+1}' | awk '{s+=$0} END {print s/NR}');
+  fi
+  Gene_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | cut -d'_' -f1,2 | sort | uniq | wc -l);
+  Transcript_number=$(cut -f1 ${gff_file%.gff}_${segment}.stats | sort | uniq | wc -l);
+  Avg_transcript_length=$(cut -f2 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}');
+  Avg_CDS_length=$(cut -f8 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}');
+  Avg_exon_number=$(cut -f3 ${gff_file%.gff}_${segment}.stats | awk '{s+=$0} END {print s/NR}');
+  Avg_exon_length=$(awk '$3>0' ${gff_file%.gff}_${segment}.stats | awk '{print $4/$3}' | awk '{s+=$0} END {print s/NR}');
+  Avg_intron_length=$(awk '$5>0' ${gff_file%.gff}_${segment}.stats | awk '{print $6/$5}' | awk '{s+=$0} END {print s/NR}');
+  printf "$segment\t$Length\t$Gene_number\t$Avg_Gene_length\t$Transcript_number\t$Avg_transcript_length\t$Avg_CDS_length\t$Avg_exon_number\t$Avg_exon_length\t$Avg_intron_length\n";
+done
 
 ```
 |Segment | Length | Gene_number  | Avg_Gene_length | Transcript_number      | Avg_transcript_length | Avg_CDS_length  | Avg_exon_number | Avg_exon_length | Avg_intron_length|
@@ -543,6 +684,14 @@ busco -i GCA_029017545.1.Pcin.fna -o Pcin_busco -m genome -c 20 --lineage embryo
 ```
 Bed for circos (also Chr bed (no scaffold) and GC in 10kb windows)
 ```
-grep -P "\tgene\t" $gff_file | cut -f1,4,5,9 | sed 's/;/\t/' | cut -f1-4 | sed 's/ID=//' | awk '{print $1 "\t" $2-1 "\t" $3 "\t" $4}' > Gene.bed
-cut -f1,4,5,9 05_full_out/ppa_v1.asm.full_mask.gff3 | sed 's/Target=//' | sed 's/ /_/g' | awk '{print $1 "\t" $2-1 "\t" $3 "\t" $4}' > Repeats.bed
+grep -P "\tgene\t" $gff_file \
+| cut -f1,4,5,9 \
+| sed 's/;/\t/' \
+| cut -f1-4 \
+| sed 's/ID=//' \
+| awk '{print $1 "\t" $2-1 "\t" $3 "\t" $4}' > Gene.bed
+cut -f1,4,5,9 05_full_out/ppa_v1.asm.full_mask.gff3 \
+| sed 's/Target=//' \
+| sed 's/ /_/g' \
+| awk '{print $1 "\t" $2-1 "\t" $3 "\t" $4}' > Repeats.bed
 ```
